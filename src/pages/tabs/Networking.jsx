@@ -74,9 +74,9 @@ function StandardNetworking() {
   return (
     <>
       <div className="premium-hero">
-        <div>
+        <div className="tab-page-heading">
           <p className="eyebrow">Premium Networking</p>
-          <h2>Find warm paths to mentors, recruiters, and people one step ahead.</h2>
+          <h2 className="tab-page-title">Find warm paths to mentors, recruiters, and people one step ahead.</h2>
           <p>Premium users can explore an intelligent relationship map built from interests, industries, school background, and target companies.</p>
         </div>
         <button className="primary-btn">Upgrade to Premium</button>

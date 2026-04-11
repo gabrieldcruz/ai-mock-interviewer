@@ -141,9 +141,9 @@ export default function ResumeHelper() {
   return (
     <>
       <div className="split-heading">
-        <div>
+        <div className="tab-page-heading">
           <p className="eyebrow">Resume Helper</p>
-          <h2>Upload your resume for industry-specific scoring, keyword suggestions, and peer comparison.</h2>
+          <h2 className="tab-page-title">Upload your resume for industry-specific scoring, keyword suggestions, and peer comparison.</h2>
         </div>
       </div>
 

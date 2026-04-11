@@ -3,7 +3,7 @@ export default function Interview() {
     <>
       <div className="section-heading">
         <p className="eyebrow">AI Mock Interview</p>
-        <h2>Practice rounds tailored to your resume and target roles.</h2>
+        <h2 className="tab-page-title">Practice rounds tailored to your resume and target roles.</h2>
         <p>Paste a job description and start a realistic interview session with live feedback.</p>
       </div>
 

@@ -88,9 +88,9 @@ export default function Profile() {
   return (
     <>
       <div className="dashboard-header">
-        <div>
+        <div className="tab-page-heading">
           <p className="eyebrow">Profile</p>
-          <h2>Control the career signal InterviewSim uses.</h2>
+          <h2 className="tab-page-title">Control the career signal InterviewSim uses.</h2>
         </div>
       </div>
 

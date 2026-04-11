@@ -16,15 +16,6 @@ function KeywordChip({ label, tone = 'default' }) {
   return <span className={`resume-chip ${tone}`}>{label}</span>
 }
 
-function MetricCard({ label, score }) {
-  return (
-    <div className="resume-metric-card">
-      <span>{label}</span>
-      <strong>{score}</strong>
-    </div>
-  )
-}
-
 function SectionList({ title, items, tone = 'default' }) {
   if (!items?.length) return null
 
@@ -61,7 +52,7 @@ export default function ResumeInsights({
     : 'Industry baseline'
 
   return (
-    <div className="suggestions-pane">
+    <div className="suggestions-pane resume-analysis-pane">
       <article className="resume-hero-card">
         <div className="resume-hero-header">
           <div>
@@ -128,28 +119,6 @@ export default function ResumeInsights({
       {analysisLoading && (
         <article className="resume-status-card">
           Comparing your resume with the selected industry signals and building tailored suggestions...
-        </article>
-      )}
-
-      {analysis?.metrics?.length > 0 && (
-        <div className="resume-metric-grid">
-          {analysis.metrics.map((metric) => (
-            <MetricCard key={metric.label} label={metric.label} score={metric.score} />
-          ))}
-        </div>
-      )}
-
-      {analysis?.highlights?.length > 0 && (
-        <article>
-          <h3>Quick Signals</h3>
-          <div className="resume-pattern-grid">
-            {analysis.highlights.map((item) => (
-              <div key={item.label} className="resume-pattern-card">
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-              </div>
-            ))}
-          </div>
         </article>
       )}
 

@@ -690,9 +690,9 @@ export default function InterviewTab() {
     return (
       <>
         <div className="split-heading">
-          <div>
+          <div className="tab-page-heading">
             <p className="eyebrow">AI Mock Interview</p>
-            <h2>Practice rounds tailored to your resume and target roles.</h2>
+            <h2 className="tab-page-title">Practice rounds tailored to your resume and target roles.</h2>
           </div>
         </div>
 
@@ -728,7 +728,9 @@ export default function InterviewTab() {
                 {resumeLoading
                   ? 'Loading your parsed resume...'
                   : resume
-                    ? `Resume ready${resume.name ? ` for ${resume.name}` : ''}. Bryant will use it to ask role-specific follow-ups tied to your experience.`
+                    ? resume.name
+                      ? `Hi, ${resume.name}. Bryant will use it to ask role-specific follow-ups tied to your experience.`
+                      : 'Bryant will use it to ask role-specific follow-ups tied to your experience.'
                     : 'Upload and parse your resume in Resume Helper before starting so Bryant can ask questions grounded in your background.'}
               </p>
             </div>

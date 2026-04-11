@@ -8,7 +8,7 @@ export default function Jobs() {
     <>
       <div className="section-heading">
         <p className="eyebrow">Job Finder</p>
-        <h2>Resume-aware recommendations from your skills, interests, and goals.</h2>
+        <h2 className="tab-page-title">Resume-aware recommendations from your skills, interests, and goals.</h2>
       </div>
 
       <JobSearchPanel profile={profile} />
