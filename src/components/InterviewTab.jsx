@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useResume } from '../lib/useResume'
-import { fetchJobDescriptionFromUrl, generateQuestions, generateNextQuestion } from '../lib/generateQuestions'
+import { fetchJobDescriptionFromUrl, generateQuestions } from '../lib/generateQuestions'
 import { generateFeedback } from '../lib/generateFeedback'
 import { speakWithElevenLabs, stopSpeaking } from '../lib/elevenlabs'
 
@@ -262,11 +262,205 @@ function pickFallbackQuestion(plan, askedQuestions, answerText, lastQuestion) {
   }
 }
 
+function clampScore(value, min, max, fallback) {
+  const numeric = Number(value)
+  if (!Number.isFinite(numeric)) return fallback
+  return Math.min(max, Math.max(min, Math.round(numeric)))
+}
+
+function getWordCount(text) {
+  return (text || '').trim().split(/\s+/).filter(Boolean).length
+}
+
+function hasQuantifiedDetail(text) {
+  return /\b\d+(?:\.\d+)?%?\b/.test(text || '')
+}
+
+function buildLocalQuestionFeedback(question, answer, index) {
+  const safeQuestion = question || `Question ${index + 1}`
+  const safeAnswer = (answer || '').trim()
+  const wordCount = getWordCount(safeAnswer)
+  const uncertain = UNCERTAIN_ANSWER_RE.test(safeAnswer) || VERY_SHORT_ANSWER_RE.test(safeAnswer)
+  const quantified = hasQuantifiedDetail(safeAnswer)
+
+  let score = 2
+  if (safeAnswer) score = 4
+  if (wordCount >= 20) score = 6
+  if (wordCount >= 45) score = 7
+  if (wordCount >= 80) score = 8
+  if (quantified) score += 1
+  if (uncertain) score -= 2
+  score = clampScore(score, 1, 10, 5)
+
+  const whatWentWell = !safeAnswer
+    ? 'The question was captured so you can review it before the next round.'
+    : quantified
+      ? 'You included concrete detail and at least one measurable signal, which makes the answer more credible.'
+      : wordCount >= 35
+        ? 'You gave enough context to show your thinking instead of answering in only one sentence.'
+        : 'You addressed the prompt directly and kept the answer focused.'
+
+  const whatWentWrong = !safeAnswer
+    ? 'No spoken answer was captured for this question, so Bryant could not evaluate your response depth.'
+    : uncertain
+      ? 'The answer sounded hesitant, which weakens confidence even when your underlying experience may fit.'
+      : !quantified
+        ? 'The answer would be stronger with a specific outcome, metric, or clearer ownership statement.'
+        : wordCount < 25
+          ? 'The answer likely ended before you fully explained the action you took and the result you created.'
+          : 'The structure can still be sharper so your strongest point lands faster.'
+
+  const improvementTip = !safeAnswer
+    ? 'Practice a 30-60 second version of your answer so you can respond even if you feel put on the spot.'
+    : 'Use a quick STAR flow: set the context, name the task, explain your actions, and close with a result tied to the role.'
+
+  const betterAnswer = !safeAnswer
+    ? 'Start with the situation, state what you personally owned, and finish with the impact or lesson learned.'
+    : quantified
+      ? 'Keep the same example, but make your ownership the first sentence and end with why that result matters for this role.'
+      : 'Keep the same example, but add one clear metric, stakeholder result, or concrete outcome to show real impact.'
+
+  return {
+    question: safeQuestion,
+    score,
+    whatWentWell,
+    whatWentWrong,
+    improvementTip,
+    betterAnswer,
+  }
+}
+
+function buildFallbackFeedback(questions, answers, plan, resumeName = '') {
+  const safeQuestions = Array.isArray(questions) ? questions : []
+  const safeAnswers = Array.isArray(answers) ? answers : []
+  const questionFeedback = safeQuestions.map((question, index) => (
+    buildLocalQuestionFeedback(question, safeAnswers[index], index)
+  ))
+
+  const answeredCount = safeAnswers.filter(answer => (answer || '').trim()).length
+  const quantifiedCount = safeAnswers.filter(hasQuantifiedDetail).length
+  const uncertainCount = safeAnswers.filter(answer => UNCERTAIN_ANSWER_RE.test(answer || '')).length
+  const averageWords = answeredCount
+    ? Math.round(safeAnswers.reduce((sum, answer) => sum + getWordCount(answer), 0) / answeredCount)
+    : 0
+  const averageQuestionScore = questionFeedback.length
+    ? Math.round(questionFeedback.reduce((sum, entry) => sum + entry.score, 0) / questionFeedback.length)
+    : 4
+  const contentScore = clampScore(
+    35 + averageQuestionScore * 6 + quantifiedCount * 5,
+    1,
+    100,
+    55,
+  )
+  const communicationScore = clampScore(
+    40 + Math.min(averageWords, 90) / 2 - uncertainCount * 8,
+    1,
+    100,
+    55,
+  )
+  const confidenceScore = clampScore(
+    42 + averageQuestionScore * 5 - uncertainCount * 10,
+    1,
+    100,
+    55,
+  )
+  const overallScore = clampScore(
+    Math.round((contentScore + communicationScore + confidenceScore) / 3),
+    1,
+    100,
+    55,
+  )
+
+  const roleLabel = plan?.roleTitle || 'the target role'
+  const companyLabel = plan?.companyName ? ` at ${plan.companyName}` : ''
+  const namePrefix = resumeName ? `${resumeName}, ` : ''
+
+  const strengths = [
+    answeredCount > 0
+      ? `${namePrefix}you completed ${answeredCount} response${answeredCount === 1 ? '' : 's'}, which gives you a real base of interview material to improve from.`
+      : `${namePrefix}the interview captured the questions cleanly, so you have a clear practice outline for the next round.`,
+    quantifiedCount > 0
+      ? `You used measurable detail in ${quantifiedCount} answer${quantifiedCount === 1 ? '' : 's'}, which helps Bryant connect your experience to business impact.`
+      : `Your examples appear relevant to ${roleLabel}${companyLabel}, even though they still need stronger metrics and outcomes.`,
+    averageWords >= 35
+      ? 'Several answers had enough detail to show your thought process instead of sounding overly brief.'
+      : 'Your answers stayed concise, which is a good base once you layer in more specifics and outcomes.',
+  ]
+
+  const improvements = [
+    quantifiedCount === 0
+      ? 'Add metrics, outcomes, or scale to more answers so your impact is easier to trust.'
+      : 'Keep adding metrics, but make your personal ownership clearer in the first sentence of each answer.',
+    uncertainCount > 0
+      ? 'Reduce hesitant phrasing like “I’m not sure” so your delivery sounds more confident.'
+      : 'Make the opening of each answer more decisive so your strongest point lands earlier.',
+    averageWords < 30
+      ? `For ${roleLabel}${companyLabel}, most answers need one more layer of detail about actions taken and results achieved.`
+      : `For ${roleLabel}${companyLabel}, focus on tightening structure so detailed answers still feel crisp and role-aligned.`,
+  ]
+
+  const topTakeaway = quantifiedCount === 0
+    ? 'Before your next interview, turn your best stories into STAR answers with at least one measurable result.'
+    : uncertainCount > 0
+      ? 'Your biggest gain will come from sounding more certain while keeping the same underlying examples.'
+      : 'Your next step is sharpening answer structure so each example quickly shows ownership, action, and impact.'
+
+  const summary = answeredCount
+    ? `${namePrefix}your interview for ${roleLabel}${companyLabel} showed relevant experience, but your answers will land better if you state your ownership faster and close with clearer results.`
+    : `${namePrefix}this session ended before Bryant captured full spoken answers, so the best next step is a shorter practice round where you answer each question out loud from start to finish.`
+
+  return {
+    overallScore,
+    communicationScore,
+    contentScore,
+    confidenceScore,
+    summary,
+    strengths,
+    improvements,
+    topTakeaway,
+    questionFeedback,
+  }
+}
+
+function normalizeFeedback(feedback, questions, answers, plan, resumeName = '') {
+  const fallback = buildFallbackFeedback(questions, answers, plan, resumeName)
+  if (!feedback || typeof feedback !== 'object') {
+    return fallback
+  }
+
+  const fallbackQuestionFeedback = fallback.questionFeedback
+  const safeQuestionFeedback = (Array.isArray(questions) ? questions : []).map((question, index) => {
+    const source = Array.isArray(feedback.questionFeedback) ? feedback.questionFeedback[index] : null
+    const fallbackEntry = fallbackQuestionFeedback[index] || buildLocalQuestionFeedback(question, answers?.[index], index)
+
+    return {
+      question: source?.question || question || fallbackEntry.question,
+      score: clampScore(source?.score, 1, 10, fallbackEntry.score),
+      whatWentWell: source?.whatWentWell || fallbackEntry.whatWentWell,
+      whatWentWrong: source?.whatWentWrong || fallbackEntry.whatWentWrong,
+      improvementTip: source?.improvementTip || fallbackEntry.improvementTip,
+      betterAnswer: source?.betterAnswer || fallbackEntry.betterAnswer,
+    }
+  })
+
+  return {
+    overallScore: clampScore(feedback.overallScore, 1, 100, fallback.overallScore),
+    communicationScore: clampScore(feedback.communicationScore, 1, 100, fallback.communicationScore),
+    contentScore: clampScore(feedback.contentScore, 1, 100, fallback.contentScore),
+    confidenceScore: clampScore(feedback.confidenceScore, 1, 100, fallback.confidenceScore),
+    summary: feedback.summary || fallback.summary,
+    strengths: Array.isArray(feedback.strengths) && feedback.strengths.length ? feedback.strengths.slice(0, 5) : fallback.strengths,
+    improvements: Array.isArray(feedback.improvements) && feedback.improvements.length ? feedback.improvements.slice(0, 5) : fallback.improvements,
+    topTakeaway: feedback.topTakeaway || fallback.topTakeaway,
+    questionFeedback: safeQuestionFeedback.length ? safeQuestionFeedback : fallbackQuestionFeedback,
+  }
+}
+
 export default function InterviewTab() {
   const [phase, setPhase] = useState('setup') // 'setup' | 'interview' | 'feedback'
   const [jobDescription, setJobDescription] = useState('')
   const [jobUrl, setJobUrl] = useState('')
-  const [interviewDurationMinutes, setInterviewDurationMinutes] = useState(15)
+  const [interviewDurationMinutes, setInterviewDurationMinutes] = useState(10)
   const [error, setError] = useState('')
   const [interviewError, setInterviewError] = useState('')
   const [interviewPlan, setInterviewPlan] = useState(null)
@@ -291,6 +485,7 @@ export default function InterviewTab() {
   // Feedback
   const [feedback, setFeedback] = useState(null)
   const [feedbackLoading, setFeedbackLoading] = useState(false)
+  const [feedbackError, setFeedbackError] = useState('')
 
   // Refs
   const videoRef = useRef(null)
@@ -424,10 +619,8 @@ export default function InterviewTab() {
   }
 
   // ── Start the interview conversation ──
-  async function beginInterview(initialQuestions, plan) {
-    const firstQuestion = typeof initialQuestions[0] === 'string'
-      ? initialQuestions[0]
-      : initialQuestions[0]?.question
+  async function beginInterview(allQuestions, plan) {
+    const firstQuestion = getQuestionText(allQuestions[0])
     const roleLabel = plan?.roleTitle?.trim()
     const companyLabel = plan?.companyName?.trim()
     const intro = roleLabel
@@ -435,7 +628,7 @@ export default function InterviewTab() {
       : "Hi, I'm Bryant and I'll be your interviewer today. Let's get started."
 
     setTurnState('asking')
-    setCurrentFocusArea(typeof initialQuestions[0] === 'object' ? initialQuestions[0]?.focusArea || '' : '')
+    setCurrentFocusArea(typeof allQuestions[0] === 'object' ? allQuestions[0]?.focusArea || '' : '')
     await bryantSpeak(intro)
     await bryantSpeak(firstQuestion || 'Tell me about yourself and why you are interested in this role.')
     setQuestionsAsked(1)
@@ -444,9 +637,8 @@ export default function InterviewTab() {
     setTurnState('listening')
   }
 
-  // ── After user answers, get next question from Gemini ──
+  // ── After user answers, ask the next pre-generated question ──
   async function handleAnswerComplete(answerText) {
-    // Save the answer
     setChatLog(prev => {
       const next = [...prev, { role: 'you', text: answerText }]
       chatLogRef.current = next
@@ -460,113 +652,99 @@ export default function InterviewTab() {
     setLiveTranscript('')
     setIsRecording(false)
 
-    // Check if time is up
-    if (secondsLeft <= 0) {
-      await wrapUp()
+    // Check if time is up or all questions asked
+    const plan = interviewPlanRef.current
+    const allQuestions = plan?.openingQuestions || []
+    const nextIndex = questionsAskedRef.current // 0-based index for next question
+
+    if (secondsLeft <= 0 || nextIndex >= allQuestions.length) {
+      await endInterviewAndShowFeedback()
       return
     }
 
-    // Ask Gemini for the next question or follow-up
+    // Ask the next pre-generated question
     setTurnState('asking')
-    try {
-      const result = await generateNextQuestion(
-        resume,
-        jobDescription,
-        chatLogRef.current,
-        questionsAskedRef.current,
-        interviewPlanRef.current
-      )
-      setInterviewError('')
+    const nextEntry = allQuestions[nextIndex]
+    const nextQuestion = getQuestionText(nextEntry)
 
-      if (result.done) {
-        await wrapUp()
-      } else {
-        setQuestions(prev => {
-          const next = [...prev, result.question]
-          questionsRef.current = next
-          return next
-        })
-        if (result.focusArea) {
-          setCurrentFocusArea(result.focusArea)
-        }
-        setQuestionsAsked(prev => {
-          const next = prev + 1
-          questionsAskedRef.current = next
-          return next
-        })
-        await bryantSpeak(result.question)
-        setTurnState('listening')
-      }
-    } catch (err) {
-      console.error('Next question failed:', err)
-      const lastQuestion = questionsRef.current[questionsRef.current.length - 1] || ''
-      const fallbackEntry = pickFallbackQuestion(
-        interviewPlanRef.current,
-        questionsRef.current,
-        answerText,
-        lastQuestion
-      )
-      const fallbackQuestion = fallbackEntry.question
-
-      setInterviewError(
-        `${err.message || 'Bryant could not generate a live follow-up.'} Using a fallback question for now.`
-      )
-      setQuestions(prev => {
-        const next = [...prev, fallbackQuestion]
-        questionsRef.current = next
-        return next
-      })
-      if (fallbackEntry.focusArea) {
-        setCurrentFocusArea(fallbackEntry.focusArea)
-      }
-      setQuestionsAsked(prev => {
-        const next = prev + 1
-        questionsAskedRef.current = next
-        return next
-      })
-      await bryantSpeak(fallbackQuestion)
-      setTurnState('listening')
+    setQuestions(prev => {
+      const next = [...prev, nextQuestion]
+      questionsRef.current = next
+      return next
+    })
+    if (nextEntry?.focusArea) {
+      setCurrentFocusArea(nextEntry.focusArea)
     }
+    setQuestionsAsked(prev => {
+      const next = prev + 1
+      questionsAskedRef.current = next
+      return next
+    })
+    await bryantSpeak(nextQuestion)
+    setTurnState('listening')
   }
 
-  async function wrapUp({ skipOutro = false } = {}) {
+  async function endInterviewAndShowFeedback() {
     if (isWrappingUpRef.current) return
     isWrappingUpRef.current = true
     suppressRecognitionEndRef.current = true
-    setTurnState('done')
-    recognitionRef.current?.stop()
-    recognitionRef.current = null
-    stopSpeaking()
-    window.speechSynthesis.cancel()
 
-    if (!skipOutro) {
-      await bryantSpeak("That wraps up our interview. Thanks so much for doing a mock interview with us today! Let me put together your feedback.")
+    const partialAnswer = liveTranscript.trim()
+    const capturedQuestions = [...questionsRef.current]
+    let capturedAnswers = [...answersRef.current]
+
+    if (partialAnswer) {
+      capturedAnswers = [...capturedAnswers, partialAnswer]
+      setAnswers(capturedAnswers)
+      answersRef.current = capturedAnswers
+      setChatLog((prev) => {
+        const next = [...prev, { role: 'you', text: partialAnswer }]
+        chatLogRef.current = next
+        return next
+      })
     }
 
-    stopCamera()
-    clearInterval(timerRef.current)
+    const activePlan = interviewPlanRef.current
+    const resumeName = resume?.name || ''
+
+    setTurnState('done')
     setTimerActive(false)
     setIsRecording(false)
     setAiSpeaking(false)
     setLiveTranscript('')
+    setInterviewError('')
+    setFeedback(null)
+    setFeedbackError('')
     setFeedbackLoading(true)
     setPhase('feedback')
+
     try {
-      const fb = await generateFeedback(
-        questionsRef.current,
-        answersRef.current,
+      recognitionRef.current?.stop()
+      recognitionRef.current = null
+      stopSpeaking?.()
+      window.speechSynthesis.cancel()
+      stopCamera()
+      clearInterval(timerRef.current)
+
+      if (!capturedQuestions.length) {
+        setFeedback(buildFallbackFeedback(capturedQuestions, capturedAnswers, activePlan, resumeName))
+        setFeedbackError('No interview questions were captured, so Bryant generated a fallback review from the session state.')
+        return
+      }
+
+      const generatedFeedback = await generateFeedback(
+        capturedQuestions,
+        capturedAnswers,
         jobDescription,
         resume,
-        interviewPlanRef.current
+        activePlan,
       )
-      setFeedback(fb)
-    } catch (err) {
-      console.error('Feedback failed:', err)
-      setFeedback({
-        overallScore: 0,
-        summary: 'Unable to generate feedback. Please try again.',
-        strengths: [], improvements: [], questionFeedback: [],
-      })
+
+      setFeedback(normalizeFeedback(generatedFeedback, capturedQuestions, capturedAnswers, activePlan, resumeName))
+    } catch (error) {
+      console.error('Interview feedback generation failed:', error)
+      setFeedback(buildFallbackFeedback(capturedQuestions, capturedAnswers, activePlan, resumeName))
+      setFeedbackError(error?.message || 'Bryant could not reach the full feedback model, so a local personalized review is shown instead.')
     } finally {
       setFeedbackLoading(false)
       suppressRecognitionEndRef.current = false
@@ -693,6 +871,9 @@ export default function InterviewTab() {
     setCurrentFocusArea('')
     setTurnState('idle')
     setPreparing(true)
+    setFeedback(null)
+    setFeedbackLoading(false)
+    setFeedbackError('')
 
     await startCamera()
 
@@ -727,25 +908,33 @@ export default function InterviewTab() {
 
   // ── End early ──
   async function handleEnd() {
-    if (isWrappingUpRef.current) return
-    suppressRecognitionEndRef.current = true
-    clearInterval(timerRef.current)
-    setTimerActive(false)
-    stopSpeaking()
-    window.speechSynthesis.cancel()
-    recognitionRef.current?.stop()
-    recognitionRef.current = null
-    setIsRecording(false)
-    setAiSpeaking(false)
-    setLiveTranscript('')
-    await wrapUp({ skipOutro: true })
+    await endInterviewAndShowFeedback()
   }
 
   function handleNewInterview() {
-    handleEnd()
+    setPhase('setup')
+    setFeedback(null)
+    setFeedbackLoading(false)
     setJobDescription('')
     setJobUrl('')
     setJobSourceLabel('')
+    setQuestions([])
+    questionsRef.current = []
+    setAnswers([])
+    answersRef.current = []
+    setChatLog([])
+    chatLogRef.current = []
+    setQuestionsAsked(0)
+    questionsAskedRef.current = 0
+    setInterviewPlan(null)
+    interviewPlanRef.current = null
+    setCurrentFocusArea('')
+    setTurnState('idle')
+    setError('')
+    setInterviewError('')
+    setFeedbackError('')
+    isWrappingUpRef.current = false
+    suppressRecognitionEndRef.current = false
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -870,8 +1059,12 @@ export default function InterviewTab() {
   // FEEDBACK
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   if (phase === 'feedback') {
+    const safeFeedback = feedback
+      ? normalizeFeedback(feedback, questions, answers, interviewPlan, resume?.name || '')
+      : null
+
     return (
-      <div className="feedback-overlay">
+      <div className="feedback-screen">
         <div className="feedback-container">
           <div className="feedback-hero">
             <div className="feedback-check-icon">
@@ -883,48 +1076,84 @@ export default function InterviewTab() {
             <p>Here is your personalized performance review.</p>
           </div>
 
+          {feedbackError && (
+            <div className="feedback-error-banner">
+              {feedbackError}
+            </div>
+          )}
+
           {feedbackLoading ? (
             <div className="feedback-loading">
               <div className="feedback-spinner" />
               <p>Analyzing your interview performance...</p>
             </div>
-          ) : feedback && (
+          ) : safeFeedback ? (
             <>
-              <div className="feedback-score-card">
-                <strong className={`feedback-score ${
-                  feedback.overallScore >= 70 ? 'high' :
-                  feedback.overallScore >= 50 ? 'mid' : 'low'
-                }`}>{feedback.overallScore}</strong>
-                <span className="eyebrow">Overall Score</span>
+              <div className="feedback-scores-row">
+                <div className="feedback-score-card">
+                  <strong className={`feedback-score ${
+                    safeFeedback.overallScore >= 70 ? 'high' :
+                    safeFeedback.overallScore >= 50 ? 'mid' : 'low'
+                  }`}>{safeFeedback.overallScore}</strong>
+                  <span className="eyebrow">Overall</span>
+                </div>
+                <div className="feedback-score-card">
+                  <strong className={`feedback-score ${
+                    safeFeedback.contentScore >= 70 ? 'high' :
+                    safeFeedback.contentScore >= 50 ? 'mid' : 'low'
+                  }`}>{safeFeedback.contentScore}</strong>
+                  <span className="eyebrow">Content</span>
+                </div>
+                <div className="feedback-score-card">
+                  <strong className={`feedback-score ${
+                    safeFeedback.communicationScore >= 70 ? 'high' :
+                    safeFeedback.communicationScore >= 50 ? 'mid' : 'low'
+                  }`}>{safeFeedback.communicationScore}</strong>
+                  <span className="eyebrow">Communication</span>
+                </div>
+                <div className="feedback-score-card">
+                  <strong className={`feedback-score ${
+                    safeFeedback.confidenceScore >= 70 ? 'high' :
+                    safeFeedback.confidenceScore >= 50 ? 'mid' : 'low'
+                  }`}>{safeFeedback.confidenceScore}</strong>
+                  <span className="eyebrow">Confidence</span>
+                </div>
               </div>
 
-              <article className="feedback-summary">{feedback.summary}</article>
+              <article className="feedback-summary">{safeFeedback.summary}</article>
+
+              {safeFeedback.topTakeaway && (
+                <div className="feedback-takeaway">
+                  <strong>Top Takeaway</strong>
+                  <p>{safeFeedback.topTakeaway}</p>
+                </div>
+              )}
 
               <div className="feedback-split">
                 <article>
-                  <h3>Strengths</h3>
+                  <h3>What Went Well</h3>
                   <div className="resume-feedback-list">
-                    {feedback.strengths?.map((s, i) => (
+                    {safeFeedback.strengths?.length ? safeFeedback.strengths.map((s, i) => (
                       <div key={i} className="resume-feedback-item success">{s}</div>
-                    ))}
+                    )) : <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>No strengths data available.</p>}
                   </div>
                 </article>
                 <article>
-                  <h3>Areas to Improve</h3>
+                  <h3>Where to Improve</h3>
                   <div className="resume-feedback-list">
-                    {feedback.improvements?.map((s, i) => (
+                    {safeFeedback.improvements?.length ? safeFeedback.improvements.map((s, i) => (
                       <div key={i} className="resume-feedback-item warning">{s}</div>
-                    ))}
+                    )) : <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>No improvement data available.</p>}
                   </div>
                 </article>
               </div>
 
               <h3 style={{ marginBottom: '14px' }}>Question-by-Question Breakdown</h3>
               <div className="feedback-questions">
-                {feedback.questionFeedback?.map((qf, i) => (
+                {safeFeedback.questionFeedback?.map((qf, i) => (
                   <article key={i} className="feedback-question-card">
                     <div className="feedback-question-header">
-                      <p className="feedback-question-text">{qf.question}</p>
+                      <p className="feedback-question-text">Q{i + 1}. {qf.question}</p>
                       <span className={`feedback-question-score ${
                         qf.score >= 7 ? 'high' : qf.score >= 5 ? 'mid' : 'low'
                       }`}>{qf.score}/10</span>
@@ -934,7 +1163,26 @@ export default function InterviewTab() {
                         <span>Your answer:</span> {answers[i]}
                       </div>
                     )}
-                    <p className="feedback-detail">{qf.feedback}</p>
+                    <div className="feedback-question-details">
+                      {qf.whatWentWell && (
+                        <div className="feedback-detail-block well">
+                          <span className="feedback-detail-label">What went well</span>
+                          <p>{qf.whatWentWell}</p>
+                        </div>
+                      )}
+                      {qf.whatWentWrong && (
+                        <div className="feedback-detail-block wrong">
+                          <span className="feedback-detail-label">What went wrong</span>
+                          <p>{qf.whatWentWrong}</p>
+                        </div>
+                      )}
+                      {qf.improvementTip && (
+                        <div className="feedback-detail-block tip">
+                          <span className="feedback-detail-label">How to improve</span>
+                          <p>{qf.improvementTip}</p>
+                        </div>
+                      )}
+                    </div>
                     {qf.betterAnswer && (
                       <div className="feedback-better-answer">
                         <span>Stronger answer:</span> {qf.betterAnswer}
@@ -944,6 +1192,27 @@ export default function InterviewTab() {
                 ))}
               </div>
 
+              <div style={{ textAlign: 'center', marginTop: '28px' }}>
+                <button className="primary-btn" onClick={handleNewInterview}>
+                  Start Another Interview
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h3 style={{ marginBottom: '14px' }}>Your Interview Transcript</h3>
+              <div className="feedback-questions">
+                {questions.map((q, i) => (
+                  <article key={i} className="feedback-question-card">
+                    <p className="feedback-question-text" style={{ marginBottom: '8px' }}>Q{i + 1}. {q}</p>
+                    {answers[i] && (
+                      <div className="feedback-your-answer">
+                        <span>Your answer:</span> {answers[i]}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
               <div style={{ textAlign: 'center', marginTop: '28px' }}>
                 <button className="primary-btn" onClick={handleNewInterview}>
                   Start Another Interview

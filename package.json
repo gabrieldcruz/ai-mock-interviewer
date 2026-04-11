@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "start": "concurrently \"vite --host 127.0.0.1\" \"python3 -m uvicorn backend.main:app --reload --host 127.0.0.1 --app-dir .\"",
+    "start:frontend": "vite --host 127.0.0.1",
+    "start:backend": "sh ./scripts/start-backend.sh",
+    "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
     "build": "vite build",
     "preview": "vite preview"
   },

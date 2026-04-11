@@ -153,19 +153,16 @@ export default function Landing({ session = null }) {
               </div>
             </div>
 
-            <div className="hero-visual" aria-label="InterviewSim dashboard preview">
-              <img
-                src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80"
-                alt="People collaborating around laptops"
-              />
-              <div className="floating-score">
-                <span>Readiness</span>
-                <strong>86</strong>
-                <small>+18 in 3 sessions</small>
+            <div className="hero-founders">
+              <div className="founder-card">
+                <img src="/jorge.jpeg" alt="Jorge Ramirez" className="founder-photo" />
+                <strong>Jorge Ramirez</strong>
+                <span>Co-Founder</span>
               </div>
-              <div className="wave-card">
-                <i></i><i></i><i></i><i></i>
-                <span>Live practice</span>
+              <div className="founder-card">
+                <img src="/gabriel.jpeg" alt="Gabriel Cruz" className="founder-photo" />
+                <strong>Gabriel Cruz</strong>
+                <span>Co-Founder</span>
               </div>
             </div>
           </div>

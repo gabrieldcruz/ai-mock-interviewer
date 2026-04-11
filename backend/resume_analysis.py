@@ -9,8 +9,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from backend.technology_resume_model import predict_technology_fit
-from backend.industry_resume_model import predict_industry_fit, predict_single_industry_fit
+from technology_resume_model import predict_technology_fit
+from industry_resume_model import predict_industry_fit, predict_single_industry_fit
 
 
 ANALYZER_VERSION = 'resume-analyzer-v3'

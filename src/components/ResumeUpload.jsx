@@ -205,14 +205,28 @@ export default function ResumeUpload({ userId, onSaved, resumeFile, showPreview 
         style={{ display: 'none' }}
       />
 
-      <button
-        type="button"
-        className="primary-btn full"
+      <div
+        className="resume-drop-zone"
         onClick={handleUploadClick}
-        disabled={loading}
+        onDragOver={e => { e.preventDefault(); e.stopPropagation() }}
+        onDrop={e => { e.preventDefault(); e.stopPropagation(); handleFileSelected(e.dataTransfer.files?.[0]) }}
       >
-        {loading ? 'Parsing resume...' : 'Upload & Parse'}
-      </button>
+        {loading ? (
+          <p>Parsing resume...</p>
+        ) : previewUrl ? (
+          <p className="resume-drop-zone-reupload">Click or drag to replace resume</p>
+        ) : (
+          <>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <polyline points="9 15 12 12 15 15" />
+            </svg>
+            <p>Click or drag a PDF here</p>
+          </>
+        )}
+      </div>
 
       {error && (
         <p style={{ color: 'var(--rose)', marginTop: '12px', fontSize: '0.9rem' }}>{error}</p>
