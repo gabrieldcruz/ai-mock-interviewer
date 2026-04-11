@@ -2,4 +2,3 @@ fastapi
 uvicorn[standard]
 python-multipart
 PyPDF2
-anthropic
