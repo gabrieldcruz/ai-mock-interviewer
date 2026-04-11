@@ -9,8 +9,9 @@ export function ProfileProvider({ session, children }) {
 
   const userId = session.user.id
 
-  async function fetchProfile() {
-    setLoading(true)
+  async function fetchProfile({ showLoading = false } = {}) {
+    if (showLoading) setLoading(true)
+
     const { data } = await supabase
       .from('profiles')
       .select('*')
@@ -22,7 +23,7 @@ export function ProfileProvider({ session, children }) {
   }
 
   useEffect(() => {
-    fetchProfile()
+    fetchProfile({ showLoading: true })
   }, [userId])
 
   return (

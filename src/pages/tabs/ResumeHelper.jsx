@@ -4,6 +4,7 @@ import { useProfile } from '../../context/ProfileContext'
 export default function ResumeHelper() {
   const { profile, userId, reload } = useProfile()
   const resume = profile?.resume_json
+  const resumeFile = profile?.resume_file
 
   return (
     <>
@@ -16,7 +17,7 @@ export default function ResumeHelper() {
 
       <div className="resume-layout" style={{ gridTemplateColumns: resume ? '0.9fr 1.1fr' : '1fr' }}>
         <div>
-          <ResumeUpload userId={userId} onSaved={reload} />
+          <ResumeUpload userId={userId} onSaved={reload} resumeFile={resumeFile} />
         </div>
 
         {resume && (
