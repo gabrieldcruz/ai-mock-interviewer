@@ -273,7 +273,6 @@ export default function JobSearchPanel({ profile }) {
   const [selectedJobIndex, setSelectedJobIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [activeQuery, setActiveQuery] = useState('')
   const lastAutoSearch = useRef('')
   const searchRunId = useRef(0)
 
@@ -288,7 +287,6 @@ export default function JobSearchPanel({ profile }) {
     setError('')
     setJobs([])
     setSelectedJobIndex(0)
-    setActiveQuery(searchProfile.displayQuery || searchQueries[0])
 
     let hasPartialResults = false
 
@@ -346,16 +344,6 @@ export default function JobSearchPanel({ profile }) {
 
   return (
     <section className="job-search-panel" aria-label="Suggested jobs">
-      {searchProfile.displayQuery && (
-        <div className="job-auto-summary">
-          <div>
-            <p className="eyebrow">Automatic job matches</p>
-            <h3>{activeQuery || searchProfile.displayQuery}</h3>
-            <p>Jobs are loaded automatically from your selected interests and resume details.</p>
-          </div>
-        </div>
-      )}
-
       {error && <p className="status-message error">{error}</p>}
       {loading && <p className="status-message">Finding jobs from your interests...</p>}
       {!loading && !error && jobs.length === 0 && (
