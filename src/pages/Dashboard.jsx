@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../context/ProfileContext'
-import Interview from './tabs/Interview'
+import InterviewTab from '../components/InterviewTab'
 import ResumeHelper from './tabs/ResumeHelper'
 import Networking from './tabs/Networking'
 import Jobs from './tabs/Jobs'
@@ -17,7 +17,7 @@ const TABS = [
 
 function TabContent({ tab }) {
   switch (tab) {
-    case 'interview': return <Interview />
+    case 'interview': return <InterviewTab />
     case 'resume': return <ResumeHelper />
     case 'networking': return <Networking />
     case 'jobs': return <Jobs />
