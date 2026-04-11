@@ -4,14 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "start": "concurrently \"vite\" \"uvicorn backend.main:app --reload --app-dir .\"",
+    "dev": "vite --host 127.0.0.1",
+    "start": "concurrently \"vite --host 127.0.0.1\" \".venv/bin/python -m uvicorn backend.main:app --reload --host 127.0.0.1 --app-dir .\"",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.103.0",
+    "pdfjs-dist": "^5.6.205",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.14.0"

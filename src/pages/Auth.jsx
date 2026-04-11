@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true)
@@ -15,6 +15,12 @@ export default function Auth() {
     e.preventDefault()
     setError(null)
     setMessage(null)
+
+    if (!isSupabaseConfigured) {
+      setError('Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env, then restart npm start.')
+      return
+    }
+
     setLoading(true)
 
     if (isLogin) {
@@ -39,6 +45,11 @@ export default function Auth() {
           <div className="section-heading" style={{ textAlign: 'center' }}>
             <p className="eyebrow">Authentication</p>
             <h2 style={{ fontSize: '2rem' }}>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
+            {!isSupabaseConfigured && (
+              <p style={{ color: 'var(--muted)', marginTop: '8px' }}>
+                Supabase credentials are needed before sign in can work.
+              </p>
+            )}
           </div>
 
           <form className="auth-card" onSubmit={handleSubmit}>
