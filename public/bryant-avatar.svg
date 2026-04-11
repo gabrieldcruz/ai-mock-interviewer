@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a1f2e"/>
+      <stop offset="1" stop-color="#0f1219"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="160" y1="80" x2="240" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c4956a"/>
+      <stop offset="1" stop-color="#ae7f56"/>
+    </linearGradient>
+    <linearGradient id="suit" x1="100" y1="300" x2="300" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a3040"/>
+      <stop offset="1" stop-color="#1e2430"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="170" y1="290" x2="230" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8edf5"/>
+      <stop offset="1" stop-color="#d0d8e8"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="200" y1="0" x2="200" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#74a0ff" stop-opacity="0.08"/>
+      <stop offset="0.5" stop-color="#74a0ff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#74a0ff" stop-opacity="0.06"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="200" cy="200" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#74a0ff" stop-opacity="0.12"/>
+      <stop offset="0.7" stop-color="#74a0ff" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#74a0ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="140" y1="60" x2="260" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a1008"/>
+      <stop offset="1" stop-color="#120a04"/>
+    </linearGradient>
+    <linearGradient id="tie" x1="195" y1="310" x2="205" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5580cc"/>
+      <stop offset="1" stop-color="#4468aa"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="520" rx="12" fill="url(#bg)"/>
+  <rect width="400" height="520" rx="12" fill="url(#glow)"/>
+  <circle cx="200" cy="200" r="200" fill="url(#aura)"/>
+
+  <!-- Subtle circuit pattern decoration -->
+  <g opacity="0.04" stroke="#74a0ff" stroke-width="1">
+    <line x1="40" y1="80" x2="40" y2="440"/>
+    <line x1="360" y1="100" x2="360" y2="420"/>
+    <circle cx="40" cy="80" r="3" fill="#74a0ff"/>
+    <circle cx="40" cy="200" r="2" fill="#74a0ff"/>
+    <circle cx="40" cy="440" r="3" fill="#74a0ff"/>
+    <circle cx="360" cy="100" r="3" fill="#74a0ff"/>
+    <circle cx="360" cy="260" r="2" fill="#74a0ff"/>
+    <circle cx="360" cy="420" r="3" fill="#74a0ff"/>
+    <line x1="40" y1="200" x2="70" y2="200"/>
+    <line x1="330" y1="260" x2="360" y2="260"/>
+  </g>
+
+  <!-- Body / Suit jacket -->
+  <path d="M100 520 L100 400 Q100 340 140 310 L170 295 Q200 280 230 295 L260 310 Q300 340 300 400 L300 520 Z" fill="url(#suit)"/>
+  <!-- Suit lapels -->
+  <path d="M170 295 L190 340 L200 380 L175 360 L155 330 Q140 315 140 310 Z" fill="#232838" opacity="0.6"/>
+  <path d="M230 295 L210 340 L200 380 L225 360 L245 330 Q260 315 260 310 Z" fill="#232838" opacity="0.6"/>
+
+  <!-- Shirt -->
+  <path d="M175 295 L190 340 L200 420 L210 340 L225 295 Q200 280 175 295 Z" fill="url(#shirt)"/>
+
+  <!-- Tie -->
+  <path d="M197 310 L192 340 L200 410 L208 340 L203 310 Z" fill="url(#tie)"/>
+  <!-- Tie knot -->
+  <ellipse cx="200" cy="308" rx="8" ry="6" fill="#5580cc"/>
+
+  <!-- Neck -->
+  <path d="M180 270 Q180 290 175 295 Q200 280 225 295 Q220 290 220 270 Z" fill="url(#skin)"/>
+
+  <!-- Head shape -->
+  <ellipse cx="200" cy="180" rx="72" ry="88" fill="url(#skin)"/>
+
+  <!-- Ears -->
+  <ellipse cx="128" cy="185" rx="12" ry="18" fill="#ae7f56"/>
+  <ellipse cx="130" cy="185" rx="7" ry="12" fill="#9a7048"/>
+  <ellipse cx="272" cy="185" rx="12" ry="18" fill="#ae7f56"/>
+  <ellipse cx="270" cy="185" rx="7" ry="12" fill="#9a7048"/>
+
+  <!-- Hair - thicker, dark black-brown -->
+  <path d="M128 165 Q125 85 200 72 Q275 85 272 165 Q270 125 252 108 Q232 90 200 85 Q168 90 148 108 Q130 125 128 165 Z" fill="url(#hair)"/>
+  <!-- Hair sides - thicker sideburns -->
+  <path d="M126 170 Q123 140 128 118 Q134 108 142 125 Q138 145 130 170 Z" fill="#1a1008"/>
+  <path d="M274 170 Q277 140 272 118 Q266 108 258 125 Q262 145 270 170 Z" fill="#1a1008"/>
+  <!-- Hair texture lines -->
+  <path d="M155 95 Q175 82 200 80 Q225 82 245 95" stroke="#0e0804" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M145 105 Q170 88 200 85 Q230 88 255 105" stroke="#0e0804" stroke-width="1" fill="none" opacity="0.3"/>
+
+  <!-- Eyebrows - thicker, darker -->
+  <path d="M160 153 Q173 144 192 150" stroke="#1a1008" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M208 150 Q227 144 240 153" stroke="#1a1008" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Eyes -->
+  <ellipse cx="178" cy="172" rx="14" ry="10" fill="#fff"/>
+  <ellipse cx="222" cy="172" rx="14" ry="10" fill="#fff"/>
+  <!-- Iris - dark brown -->
+  <circle cx="180" cy="172" r="6" fill="#3a2010"/>
+  <circle cx="224" cy="172" r="6" fill="#3a2010"/>
+  <!-- Pupil -->
+  <circle cx="180" cy="172" r="3" fill="#0e0804"/>
+  <circle cx="224" cy="172" r="3" fill="#0e0804"/>
+  <!-- Eye highlight -->
+  <circle cx="183" cy="170" r="1.5" fill="#fff" opacity="0.9"/>
+  <circle cx="227" cy="170" r="1.5" fill="#fff" opacity="0.9"/>
+
+  <!-- AI glow in eyes -->
+  <circle cx="180" cy="172" r="7" fill="none" stroke="#74a0ff" stroke-width="0.5" opacity="0.4"/>
+  <circle cx="224" cy="172" r="7" fill="none" stroke="#74a0ff" stroke-width="0.5" opacity="0.4"/>
+
+  <!-- Nose - slightly broader -->
+  <path d="M197 185 Q193 202 188 210 Q195 216 205 216 Q212 210 207 202 Q203 185 197 185" fill="#9a7048" opacity="0.45"/>
+
+  <!-- Light stubble shadow on jaw -->
+  <path d="M148 230 Q160 250 180 260 Q200 268 220 260 Q240 250 252 230" fill="#8a6840" opacity="0.08"/>
+
+  <!-- Mouth - warm friendly smile -->
+  <path d="M181 228 Q190 240 200 240 Q210 240 219 228" stroke="#7a5e3e" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <!-- Lower lip hint -->
+  <path d="M186 234 Q193 242 200 243 Q207 242 214 234" fill="#9a7048" opacity="0.2"/>
+
+  <!-- Subtle jaw shadow -->
+  <path d="M140 240 Q170 272 200 278 Q230 272 260 240" stroke="#8a6840" stroke-width="0.5" fill="none" opacity="0.3"/>
+
+  <!-- AI indicator - small glowing dot near temple -->
+  <circle cx="258" cy="145" r="4" fill="#74a0ff" opacity="0.7"/>
+  <circle cx="258" cy="145" r="7" fill="#74a0ff" opacity="0.15"/>
+  <circle cx="258" cy="145" r="11" fill="#74a0ff" opacity="0.05"/>
+</svg>

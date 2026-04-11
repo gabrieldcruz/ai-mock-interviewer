@@ -16,7 +16,7 @@ const QUESTION_STOP_WORDS = new Set([
   'you', 'your',
 ])
 
-const INTERVIEW_DURATION_OPTIONS = [5, 10, 15, 20, 30]
+const INTERVIEW_DURATION_OPTIONS = [5, 10, 12]
 
 const UNCERTAIN_ANSWER_RE = /\b(i don't know|i do not know|not sure|i'?m confused|confused|no idea|not really|as i said before|like i said|yeah i don't know)\b/i
 const VERY_SHORT_ANSWER_RE = /^\s*(?:uh|um|hmm|yeah|no|maybe|idk)\s*$/i
@@ -688,138 +688,114 @@ export default function InterviewTab() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   if (phase === 'setup') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] px-4">
-        <div className="w-full max-w-2xl rounded-2xl p-10"
-          style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-          <div className="flex items-center gap-4 mb-8">
-            {/* Small Bryant icon */}
-            <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
-              style={{ background: 'var(--blue)', boxShadow: '0 0 20px rgba(116,160,255,0.3)' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2"
-                strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" y1="19" x2="12" y2="23" />
-                <line x1="8" y1="23" x2="16" y2="23" />
-              </svg>
+      <>
+        <div className="split-heading">
+          <div>
+            <p className="eyebrow">AI Mock Interview</p>
+            <h2>Practice rounds tailored to your resume and target roles.</h2>
+          </div>
+        </div>
+
+        <div className="interview-setup-layout">
+          <div className="interview-avatar-panel">
+            <img src="/bryant-avatar.svg" alt="Bryant — AI Interviewer" />
+            <div className="interview-avatar-info">
+              <strong>Bryant</strong>
+              <span>AI Interviewer</span>
             </div>
-            <div>
-              <h2 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>
-                Meet Bryant, your AI Interviewer
-              </h2>
-              <p className="text-sm" style={{ color: 'var(--muted)' }}>
-                He will tailor the interview to your parsed resume, your target role, and the details in the job description.
+          </div>
+
+          <article className="interview-setup-card">
+            <div className="interview-setup-header">
+              <div className="interview-bryant-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="23" />
+                  <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+              </div>
+              <div>
+                <h3>Meet Bryant, your AI Interviewer</h3>
+                <p>He will tailor the interview to your parsed resume, your target role, and the details in the job description.</p>
+              </div>
+            </div>
+
+            <div className="interview-context-banner">
+              <p className="eyebrow">Interview Context</p>
+              <p>
+                {resumeLoading
+                  ? 'Loading your parsed resume...'
+                  : resume
+                    ? `Resume ready${resume.name ? ` for ${resume.name}` : ''}. Bryant will use it to ask role-specific follow-ups tied to your experience.`
+                    : 'Upload and parse your resume in Resume Helper before starting so Bryant can ask questions grounded in your background.'}
               </p>
             </div>
-          </div>
 
-          <div
-            className="rounded-xl px-4 py-3 mb-6"
-            style={{ background: 'rgba(116,160,255,0.08)', border: '1px solid rgba(116,160,255,0.18)' }}
-          >
-            <p className="text-[11px] uppercase tracking-[0.24em] mb-1" style={{ color: 'var(--blue)' }}>
-              Interview Context
-            </p>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--soft)' }}>
-              {resumeLoading
-                ? 'Loading your parsed resume...'
-                : resume
-                  ? `Resume ready${resume.name ? ` for ${resume.name}` : ''}. Bryant will use it to ask role-specific follow-ups tied to your experience.`
-                  : 'Upload and parse your resume in Resume Helper before starting so Bryant can ask questions grounded in your background.'}
-            </p>
-          </div>
-
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--soft)' }}>
-            Interview Length
-          </label>
-          <div className="grid grid-cols-5 gap-2 mb-6">
-            {INTERVIEW_DURATION_OPTIONS.map((minutes) => {
-              const isSelected = interviewDurationMinutes === minutes
-
-              return (
-                <button
-                  key={minutes}
-                  type="button"
-                  onClick={() => setInterviewDurationMinutes(minutes)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-semibold cursor-pointer transition-all"
-                  style={{
-                    background: isSelected ? 'rgba(116,160,255,0.14)' : 'var(--bg)',
-                    color: isSelected ? 'var(--blue)' : 'var(--soft)',
-                    border: `1px solid ${isSelected ? 'rgba(116,160,255,0.3)' : 'var(--line)'}`,
-                  }}
-                >
-                  {minutes} min
-                </button>
-              )
-            })}
-          </div>
-
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--soft)' }}>
-            Job Link
-          </label>
-          <div className="flex gap-3 mb-4">
-            <input
-              type="url"
-              value={jobUrl}
-              onChange={e => {
-                setJobUrl(e.target.value)
-                if (error) setError('')
-              }}
-              placeholder="Paste a public job posting URL..."
-              className="flex-1 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2"
-              style={{
-                background: 'var(--bg)',
-                color: 'var(--text)',
-                border: `1px solid ${error ? 'var(--rose)' : 'var(--line)'}`,
-              }}
-            />
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await importJobDescription()
-                } catch (err) {
-                  setError(err.message || 'Unable to import the job description from that link.')
-                }
-              }}
-              disabled={importingJob || preparing}
-              className="px-4 rounded-lg text-sm font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ background: 'rgba(116,160,255,0.12)', color: 'var(--blue)', border: '1px solid rgba(116,160,255,0.2)' }}
+            <label className="interview-field-label">Interview Length</label>
+            <select
+              value={interviewDurationMinutes}
+              onChange={e => setInterviewDurationMinutes(Number(e.target.value))}
+              style={{ marginBottom: '22px' }}
             >
-              {importingJob ? 'Importing...' : 'Import Link'}
+              {INTERVIEW_DURATION_OPTIONS.map((minutes) => (
+                <option key={minutes} value={minutes}>{minutes} minutes</option>
+              ))}
+            </select>
+
+            <label className="interview-field-label">Job Link</label>
+            <div className="interview-url-row">
+              <input
+                type="url"
+                value={jobUrl}
+                onChange={e => {
+                  setJobUrl(e.target.value)
+                  if (error) setError('')
+                }}
+                placeholder="Paste a public job posting URL..."
+                style={error ? { borderColor: 'var(--rose)' } : undefined}
+              />
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={async () => {
+                  try {
+                    await importJobDescription()
+                  } catch (err) {
+                    setError(err.message || 'Unable to import the job description from that link.')
+                  }
+                }}
+                disabled={importingJob || preparing}
+              >
+                {importingJob ? 'Importing...' : 'Import Link'}
+              </button>
+            </div>
+            {jobSourceLabel && (
+              <p className="interview-import-note">Imported job details from {jobSourceLabel}.</p>
+            )}
+
+            <label className="interview-field-label">Job Description</label>
+            <textarea
+              rows={8}
+              value={jobDescription}
+              onChange={e => { setJobDescription(e.target.value); if (error) setError('') }}
+              placeholder="Paste the full job description here, or import it from a link above..."
+              style={error ? { borderColor: 'var(--rose)' } : undefined}
+            />
+            {error && <p style={{ color: 'var(--rose)', fontSize: '0.82rem', marginTop: '6px' }}>{error}</p>}
+
+            <button
+              className="primary-btn full"
+              onClick={handleStart}
+              disabled={resumeLoading || preparing || importingJob}
+              style={{ marginTop: '20px' }}
+            >
+              {preparing ? 'Preparing Interview...' : importingJob ? 'Importing Job...' : resumeLoading ? 'Loading Resume...' : 'Start Interview'}
             </button>
-          </div>
-          {jobSourceLabel && (
-            <p className="text-xs mb-4" style={{ color: 'var(--blue)' }}>
-              Imported job details from {jobSourceLabel}.
-            </p>
-          )}
-
-          <label className="block text-sm font-medium mb-2" style={{ color: 'var(--soft)' }}>
-            Job Description
-          </label>
-          <textarea
-            rows={10}
-            value={jobDescription}
-            onChange={e => { setJobDescription(e.target.value); if (error) setError('') }}
-            placeholder="Paste the full job description here, or import it from a link above..."
-            className="w-full rounded-lg px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2"
-            style={{
-              background: 'var(--bg)',
-              color: 'var(--text)',
-              border: `1px solid ${error ? 'var(--rose)' : 'var(--line)'}`,
-            }}
-          />
-          {error && <p className="text-xs mt-2" style={{ color: 'var(--rose)' }}>{error}</p>}
-
-          <button onClick={handleStart}
-            disabled={resumeLoading || preparing || importingJob}
-            className="w-full mt-6 py-3.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ background: 'var(--blue)', color: '#fff' }}>
-            {preparing ? 'Preparing Interview...' : importingJob ? 'Importing Job...' : resumeLoading ? 'Loading Resume...' : 'Start Interview'}
-          </button>
+          </article>
         </div>
-      </div>
+      </>
     )
   }
 
@@ -828,106 +804,81 @@ export default function InterviewTab() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   if (phase === 'feedback') {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: 'var(--bg)' }}>
-        <div className="max-w-4xl mx-auto px-6 py-10">
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-              style={{ background: 'var(--blue)' }}>
+      <div className="feedback-overlay">
+        <div className="feedback-container">
+          <div className="feedback-hero">
+            <div className="feedback-check-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-              Thanks for doing a mock interview with us!
-            </h2>
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>
-              Here is your personalized performance review.
-            </p>
+            <h2>Thanks for doing a mock interview with us!</h2>
+            <p>Here is your personalized performance review.</p>
           </div>
 
           {feedbackLoading ? (
-            <div className="flex flex-col items-center gap-4 py-20">
-              <div className="w-12 h-12 rounded-full border-2 border-t-transparent animate-spin"
-                style={{ borderColor: 'var(--blue)', borderTopColor: 'transparent' }} />
-              <p className="text-sm animate-pulse" style={{ color: 'var(--amber)' }}>
-                Analyzing your interview performance...
-              </p>
+            <div className="feedback-loading">
+              <div className="feedback-spinner" />
+              <p>Analyzing your interview performance...</p>
             </div>
           ) : feedback && (
             <>
-              {/* Score */}
-              <div className="flex justify-center mb-8">
-                <div className="text-center rounded-2xl px-14 py-8"
-                  style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                  <div className="text-7xl font-bold mb-1" style={{
-                    color: feedback.overallScore >= 70 ? 'var(--blue)' :
-                           feedback.overallScore >= 50 ? 'var(--amber)' : 'var(--rose)'
-                  }}>{feedback.overallScore}</div>
-                  <p className="text-xs uppercase tracking-widest" style={{ color: 'var(--muted)' }}>Overall Score</p>
-                </div>
+              <div className="feedback-score-card">
+                <strong className={`feedback-score ${
+                  feedback.overallScore >= 70 ? 'high' :
+                  feedback.overallScore >= 50 ? 'mid' : 'low'
+                }`}>{feedback.overallScore}</strong>
+                <span className="eyebrow">Overall Score</span>
               </div>
 
-              {/* Summary */}
-              <div className="rounded-xl px-6 py-5 mb-6"
-                style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--soft)' }}>{feedback.summary}</p>
-              </div>
+              <article className="feedback-summary">{feedback.summary}</article>
 
-              {/* Strengths / Improvements */}
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="rounded-xl px-5 py-4" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                  <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--blue)' }}>Strengths</h3>
-                  <ul className="space-y-2">
+              <div className="feedback-split">
+                <article>
+                  <h3>Strengths</h3>
+                  <div className="resume-feedback-list">
                     {feedback.strengths?.map((s, i) => (
-                      <li key={i} className="flex gap-2 text-xs leading-relaxed" style={{ color: 'var(--soft)' }}>
-                        <span style={{ color: 'var(--blue)' }}>+</span> {s}
-                      </li>
+                      <div key={i} className="resume-feedback-item success">{s}</div>
                     ))}
-                  </ul>
-                </div>
-                <div className="rounded-xl px-5 py-4" style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                  <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--amber)' }}>Areas to Improve</h3>
-                  <ul className="space-y-2">
+                  </div>
+                </article>
+                <article>
+                  <h3>Areas to Improve</h3>
+                  <div className="resume-feedback-list">
                     {feedback.improvements?.map((s, i) => (
-                      <li key={i} className="flex gap-2 text-xs leading-relaxed" style={{ color: 'var(--soft)' }}>
-                        <span style={{ color: 'var(--amber)' }}>-</span> {s}
-                      </li>
+                      <div key={i} className="resume-feedback-item warning">{s}</div>
                     ))}
-                  </ul>
-                </div>
+                  </div>
+                </article>
               </div>
 
-              {/* Per-question */}
-              <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--text)' }}>Question-by-Question Breakdown</h3>
-              <div className="space-y-4 mb-10">
+              <h3 style={{ marginBottom: '14px' }}>Question-by-Question Breakdown</h3>
+              <div className="feedback-questions">
                 {feedback.questionFeedback?.map((qf, i) => (
-                  <div key={i} className="rounded-xl px-5 py-4"
-                    style={{ background: 'var(--panel)', border: '1px solid var(--line)' }}>
-                    <div className="flex items-start justify-between mb-3">
-                      <p className="text-xs font-medium leading-relaxed flex-1 pr-4" style={{ color: 'var(--soft)' }}>{qf.question}</p>
-                      <span className="text-xl font-bold flex-shrink-0" style={{
-                        color: qf.score >= 7 ? 'var(--blue)' : qf.score >= 5 ? 'var(--amber)' : 'var(--rose)'
-                      }}>{qf.score}/10</span>
+                  <article key={i} className="feedback-question-card">
+                    <div className="feedback-question-header">
+                      <p className="feedback-question-text">{qf.question}</p>
+                      <span className={`feedback-question-score ${
+                        qf.score >= 7 ? 'high' : qf.score >= 5 ? 'mid' : 'low'
+                      }`}>{qf.score}/10</span>
                     </div>
                     {answers[i] && (
-                      <div className="rounded-lg px-3 py-2 mb-2" style={{ background: 'var(--bg)' }}>
-                        <p className="text-xs" style={{ color: 'var(--muted)' }}>Your answer: {answers[i]}</p>
+                      <div className="feedback-your-answer">
+                        <span>Your answer:</span> {answers[i]}
                       </div>
                     )}
-                    <p className="text-xs leading-relaxed mb-2" style={{ color: 'var(--soft)' }}>{qf.feedback}</p>
+                    <p className="feedback-detail">{qf.feedback}</p>
                     {qf.betterAnswer && (
-                      <div className="rounded-lg px-3 py-2" style={{ background: 'rgba(116,160,255,0.08)' }}>
-                        <p className="text-xs leading-relaxed" style={{ color: 'var(--blue)' }}>Stronger answer: {qf.betterAnswer}</p>
+                      <div className="feedback-better-answer">
+                        <span>Stronger answer:</span> {qf.betterAnswer}
                       </div>
                     )}
-                  </div>
+                  </article>
                 ))}
               </div>
 
-              <div className="text-center">
-                <button onClick={handleNewInterview}
-                  className="px-8 py-3 rounded-lg text-sm font-semibold cursor-pointer"
-                  style={{ background: 'var(--blue)', color: '#fff' }}>
+              <div style={{ textAlign: 'center', marginTop: '28px' }}>
+                <button className="primary-btn" onClick={handleNewInterview}>
                   Start Another Interview
                 </button>
               </div>

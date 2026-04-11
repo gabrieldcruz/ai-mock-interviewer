@@ -1,0 +1,41 @@
+[
+  {
+    "target_industries": ["Technology"],
+    "resume_json": {
+      "name": "Sample Candidate",
+      "email": "sample@example.com",
+      "phone": "555-555-5555",
+      "summary": "Software engineer with backend and cloud experience.",
+      "skills": {
+        "Languages": ["Python", "SQL", "JavaScript"],
+        "Frameworks": ["React", "FastAPI"]
+      },
+      "experience": [
+        {
+          "title": "Software Engineer Intern",
+          "company": "Example Co",
+          "dates": "2024 - Present",
+          "highlights": [
+            "Built internal APIs used by 120 teammates.",
+            "Reduced dashboard load time by 28%."
+          ]
+        }
+      ],
+      "education": [
+        {
+          "school": "State University",
+          "degree": "B.S. Computer Science",
+          "dates": "2026",
+          "details": ["GPA: 3.8"]
+        }
+      ],
+      "projects": [
+        {
+          "name": "Scheduler App",
+          "technologies": ["React", "Postgres", "AWS"],
+          "highlights": ["Deployed a scheduling platform for 300 monthly users."]
+        }
+      ]
+    }
+  }
+]

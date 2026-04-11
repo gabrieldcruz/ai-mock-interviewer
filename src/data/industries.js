@@ -1,7 +1,19 @@
 export const INDUSTRY_DATA = {
-  'Technology': {
-    companies: ['Google', 'Apple', 'Microsoft', 'Amazon', 'Meta', 'Netflix', 'Nvidia', 'Salesforce', 'Adobe', 'Oracle'],
-    roles: ['Software Engineer', 'Frontend Engineer', 'Backend Engineer', 'Full Stack Engineer', 'DevOps Engineer', 'ML Engineer', 'Data Engineer', 'iOS Developer', 'Android Developer', 'Cloud Engineer', 'Product Manager', 'UX Designer', 'Technical Program Manager'],
+  'Computer Science & Software': {
+    companies: ['Google', 'Apple', 'Microsoft', 'Amazon', 'Meta', 'Netflix', 'Salesforce', 'Adobe', 'Oracle', 'Palantir'],
+    roles: ['Software Engineer', 'Frontend Engineer', 'Backend Engineer', 'Full Stack Engineer', 'DevOps Engineer', 'ML Engineer', 'Data Engineer', 'Data Scientist', 'Cloud Engineer', 'Product Manager', 'UX Designer', 'Technical Program Manager', 'iOS Developer', 'Android Developer'],
+  },
+  'Electrical & Computer Engineering': {
+    companies: ['Intel', 'Qualcomm', 'Nvidia', 'Texas Instruments', 'Broadcom', 'AMD', 'Analog Devices', 'Microchip', 'Cadence', 'Synopsys'],
+    roles: ['Hardware Engineer', 'Embedded Systems Engineer', 'FPGA Engineer', 'ASIC Design Engineer', 'Signal Processing Engineer', 'RF Engineer', 'PCB Designer', 'Firmware Engineer', 'Verification Engineer', 'Test Engineer', 'Controls Engineer'],
+  },
+  'Mechanical & Industrial Engineering': {
+    companies: ['Boeing', 'General Electric', 'Caterpillar', 'John Deere', 'Honeywell', 'Parker Hannifin', 'Siemens', '3M', 'Tesla', 'SpaceX'],
+    roles: ['Mechanical Engineer', 'Design Engineer', 'Manufacturing Engineer', 'Industrial Engineer', 'Quality Engineer', 'Process Engineer', 'Thermal Engineer', 'Robotics Engineer', 'CAD Engineer', 'R&D Engineer'],
+  },
+  'Civil & Structural Engineering': {
+    companies: ['AECOM', 'Bechtel', 'Jacobs', 'Fluor', 'WSP', 'Arup', 'HDR', 'Skanska', 'Turner Construction', 'Kiewit'],
+    roles: ['Civil Engineer', 'Structural Engineer', 'Geotechnical Engineer', 'Transportation Engineer', 'Water Resources Engineer', 'Environmental Engineer', 'Construction Manager', 'Project Engineer', 'Site Engineer', 'Estimator'],
   },
   'Finance': {
     companies: ['Jane Street', 'Citadel', 'Two Sigma', 'Goldman Sachs', 'JP Morgan', 'Morgan Stanley', 'BlackRock', 'DE Shaw', 'Bridgewater', 'Point72'],

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { requestApi } from '../lib/api'
+import { API_BASE_URL, requestApi } from '../lib/api'
 
 const RESUME_BUCKET = 'resumes'
 
@@ -68,7 +68,7 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
     let renderTask = null
 
     async function renderPdfPreview() {
-      if (!previewUrl || !canvasRef.current) return
+      if ((!previewUrl && !file) || !canvasRef.current) return
 
       setPreviewError('')
 
@@ -79,7 +79,18 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
         ])
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default
 
-        const pdf = await pdfjs.getDocument(previewUrl).promise
+        let pdfData
+        if (file) {
+          pdfData = new Uint8Array(await file.arrayBuffer())
+        } else {
+          const response = await fetch(previewUrl)
+          if (!response.ok) {
+            throw new Error(`Preview fetch failed with status ${response.status}`)
+          }
+          pdfData = new Uint8Array(await response.arrayBuffer())
+        }
+
+        const pdf = await pdfjs.getDocument({ data: pdfData }).promise
         if (cancelled) return
 
         const page = await pdf.getPage(1)
@@ -107,10 +118,14 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
       cancelled = true
       if (renderTask) renderTask.cancel()
     }
-  }, [previewUrl])
+  }, [file, previewUrl])
 
   async function handleFileSelected(selectedFile) {
     if (!selectedFile) return
+    if (!selectedFile.name?.toLowerCase().endsWith('.pdf')) {
+      setError('Please upload a PDF file.')
+      return
+    }
 
     setFile(selectedFile)
 
@@ -151,6 +166,7 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
         .upsert({
           user_id: userId,
           resume_json: data,
+          resume_analysis: null,
           resume_file: resumeFile,
           updated_at: new Date().toISOString(),
         }, { onConflict: 'user_id' })
@@ -160,7 +176,10 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
       setSaved(true)
       if (onSaved) onSaved()
     } catch (err) {
-      setError(err.message)
+      const message = err?.message === 'Failed to fetch'
+        ? `Could not reach the resume parser at ${API_BASE_URL}. Make sure the backend is running and try again.`
+        : err.message
+      setError(message)
     } finally {
       setLoading(false)
     }

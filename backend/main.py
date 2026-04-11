@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import re
 import io
 import ast
@@ -16,6 +18,7 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PyPDF2 import PdfReader
 from pydantic import BaseModel, Field
+from backend.resume_analysis import analyze_resume_profile
 
 
 def load_local_env_file():
@@ -982,6 +985,13 @@ class JobDescriptionFetchRequest(BaseModel):
     job_url: str
 
 
+class ResumeAnalysisRequest(BaseModel):
+    resume_json: dict[str, Any] | None = None
+    target_industries: list[str] = Field(default_factory=list)
+    target_roles: list[str] = Field(default_factory=list)
+    target_companies: list[str] = Field(default_factory=list)
+
+
 class VisibleTextExtractor(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -1368,7 +1378,9 @@ Scoring guidance:
 
 @app.post("/parse-resume")
 async def parse_resume(file: UploadFile = File(...)):
-    if file.content_type != "application/pdf":
+    filename = (file.filename or '').lower()
+    allowed_content_types = {"application/pdf", "application/octet-stream", ""}
+    if file.content_type not in allowed_content_types and not filename.endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted")
 
     contents = await file.read()
@@ -1379,6 +1391,19 @@ async def parse_resume(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Could not extract text from PDF")
 
     return parse_resume_text(text)
+
+
+@app.post("/resume/analyze")
+async def analyze_resume(request: ResumeAnalysisRequest):
+    if not request.resume_json:
+        raise HTTPException(status_code=400, detail='A parsed resume is required.')
+
+    return analyze_resume_profile(
+        request.resume_json,
+        request.target_industries,
+        request.target_roles,
+        request.target_companies,
+    )
 
 
 @app.post("/job-description/fetch")
