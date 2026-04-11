@@ -70,7 +70,10 @@ const NETWORK_USERS = [
   },
 ]
 
-function StandardNetworking() {
+function StandardNetworking({ onUpgrade }) {
+  const { profile } = useProfile()
+  const avatarDataUrl = profile?.onboarding?.networking_profile?.avatarDataUrl || ''
+
   return (
     <>
       <div className="premium-hero">
@@ -79,12 +82,15 @@ function StandardNetworking() {
           <h2 className="tab-page-title">Find warm paths to mentors, recruiters, and people one step ahead.</h2>
           <p>Premium users can explore an intelligent relationship map built from interests, industries, school background, and target companies.</p>
         </div>
-        <button className="primary-btn">Upgrade to Premium</button>
+        <button className="primary-btn" onClick={onUpgrade}>Upgrade to Premium</button>
       </div>
 
-      <div className="network-layout" style={{ marginTop: '18px' }}>
+      <div className="networking-locked-preview">
+        <div className="network-layout" style={{ marginTop: '18px' }}>
         <div className="network-graph" aria-label="Premium network graph">
-          <span className="node user">You</span>
+          <span className={`node user ${avatarDataUrl ? 'has-image premium-user-node' : ''}`}>
+            {avatarDataUrl ? <img src={avatarDataUrl} alt="Your profile" /> : 'You'}
+          </span>
           <span className="node n1">Peer</span>
           <span className="node n2 locked">Recruiter</span>
           <span className="node n3">Alumni</span>
@@ -107,6 +113,7 @@ function StandardNetworking() {
           <div className="profile-row"><span>Connect</span><b>--</b></div>
           <button className="secondary-btn full">Draft outreach</button>
         </aside>
+        </div>
       </div>
     </>
   )
@@ -132,6 +139,7 @@ function PremiumNetworking() {
   const onboarding = profile?.onboarding || {}
   const savedNetworkingProfile = onboarding.networking_profile || {}
   const userName = resume.name || 'Your Name'
+  const avatarDataUrl = savedNetworkingProfile.avatarDataUrl || ''
 
   useEffect(() => {
     setProfileTitle(savedNetworkingProfile.title || '')
@@ -183,9 +191,11 @@ function PremiumNetworking() {
         onboarding: {
           ...onboarding,
           networking_profile: {
+            ...savedNetworkingProfile,
             title: profileTitle.trim(),
             description: profileDescription.trim(),
             keywords,
+            avatarDataUrl,
           },
         },
         updated_at: new Date().toISOString(),
@@ -207,7 +217,13 @@ function PremiumNetworking() {
         <div className="profile-cover"></div>
         <div className="profile-main-row">
           <div className="profile-avatar-column">
-            <div className="profile-avatar">{userName.slice(0, 1).toUpperCase()}</div>
+            <div className={`profile-avatar ${avatarDataUrl ? 'has-image' : ''}`}>
+              {avatarDataUrl ? (
+                <img src={avatarDataUrl} alt="Profile" />
+              ) : (
+                userName.slice(0, 1).toUpperCase()
+              )}
+            </div>
             <div className="profile-save-row">
               <button
                 type="button"
@@ -297,7 +313,9 @@ function PremiumNetworking() {
 
       <div className="network-layout premium-network-layout" style={{ marginTop: '18px' }}>
         <div className="network-graph premium-network-web" aria-label="Premium network web">
-          <span className="node user premium-user-node">You</span>
+          <span className={`node user premium-user-node ${avatarDataUrl ? 'has-image' : ''}`}>
+            {avatarDataUrl ? <img src={avatarDataUrl} alt="Your profile" /> : 'You'}
+          </span>
           {NETWORK_USERS.map(user => (
             <button
               key={user.id}
@@ -429,7 +447,9 @@ export default function Networking() {
         </div>
       </div>
 
-      {networkMode === 'premium' ? <PremiumNetworking /> : <StandardNetworking />}
+      {networkMode === 'premium'
+        ? <PremiumNetworking />
+        : <StandardNetworking onUpgrade={() => setNetworkMode('premium')} />}
     </>
   )
 }
