@@ -1,4 +1,5 @@
 import { useProfile } from '../../context/ProfileContext'
+import JobSearchPanel from '../../components/JobSearchPanel'
 
 export default function Jobs() {
   const { profile } = useProfile()
@@ -24,26 +25,7 @@ export default function Jobs() {
         )}
       </div>
 
-      <div className="job-grid">
-        <article className="job-card">
-          <div><h3>Software Engineer Intern</h3><p>Coming soon</p></div>
-          <strong>--% match</strong>
-          <p><b>Why this matches you:</b> Job matching will be powered by your resume and target preferences.</p>
-          <div className="tag-cloud"><span>Resume</span><span>Skills</span><span>Industry fit</span></div>
-        </article>
-        <article className="job-card">
-          <div><h3>Data Analyst</h3><p>Coming soon</p></div>
-          <strong>--% match</strong>
-          <p><b>Why this matches you:</b> We'll match roles based on your uploaded resume and selected industries.</p>
-          <div className="tag-cloud"><span>Analytics</span><span>Python</span><span>SQL</span></div>
-        </article>
-        <article className="job-card">
-          <div><h3>Product Engineer</h3><p>Coming soon</p></div>
-          <strong>--% match</strong>
-          <p><b>Why this matches you:</b> Full matching engine coming soon with transparent skill-gap analysis.</p>
-          <div className="tag-cloud"><span>Full Stack</span><span>React</span><span>APIs</span></div>
-        </article>
-      </div>
+      <JobSearchPanel />
     </>
   )
 }

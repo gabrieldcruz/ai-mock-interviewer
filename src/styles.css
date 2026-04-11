@@ -454,6 +454,32 @@ button {
   font-size: 0.85rem;
 }
 
+.job-search-panel {
+  margin-top: 24px;
+}
+
+.job-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.job-search-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--soft);
+}
+
+.status-message {
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+
+.status-message.error {
+  color: var(--rose);
+}
+
 .hero-copy h2 {
   margin: 26px 0 18px;
   font-size: clamp(3rem, 6vw, 6.7rem);
@@ -1405,6 +1431,14 @@ textarea:focus {
   .pricing-section,
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+
+  .job-search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .job-search-form .primary-btn {
+    width: 100%;
   }
 
   .status-strip {
