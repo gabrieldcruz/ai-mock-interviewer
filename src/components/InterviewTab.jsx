@@ -286,6 +286,7 @@ export default function InterviewTab() {
   const [secondsLeft, setSecondsLeft] = useState(0)
   const [timerActive, setTimerActive] = useState(false)
   const [questionsAsked, setQuestionsAsked] = useState(0)
+  const [liveShellHeight, setLiveShellHeight] = useState(0)
 
   // Feedback
   const [feedback, setFeedback] = useState(null)
@@ -297,12 +298,14 @@ export default function InterviewTab() {
   const timerRef = useRef(null)
   const recognitionRef = useRef(null)
   const chatEndRef = useRef(null)
+  const liveShellRef = useRef(null)
   const chatLogRef = useRef([])
   const questionsRef = useRef([])
   const answersRef = useRef([])
   const questionsAskedRef = useRef(0)
   const interviewPlanRef = useRef(null)
   const isWrappingUpRef = useRef(false)
+  const suppressRecognitionEndRef = useRef(false)
   const { resume, loading: resumeLoading } = useResume()
 
   // Keep refs in sync
@@ -316,6 +319,50 @@ export default function InterviewTab() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [chatLog, liveTranscript])
+
+  useEffect(() => {
+    if (phase !== 'interview') {
+      setLiveShellHeight(0)
+      return
+    }
+
+    let frameId = 0
+    const footer = document.querySelector('.app-footer')
+
+    function syncLiveShellHeight() {
+      const shell = liveShellRef.current
+      if (!shell) return
+
+      const shellTop = shell.getBoundingClientRect().top
+      const footerHeight = footer?.getBoundingClientRect().height || 0
+      const nextHeight = Math.max(480, Math.floor(window.innerHeight - shellTop - footerHeight - 10))
+
+      setLiveShellHeight((current) => (
+        Math.abs(current - nextHeight) < 2 ? current : nextHeight
+      ))
+    }
+
+    function requestSync() {
+      cancelAnimationFrame(frameId)
+      frameId = requestAnimationFrame(syncLiveShellHeight)
+    }
+
+    requestSync()
+    window.addEventListener('resize', requestSync)
+
+    let resizeObserver = null
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(requestSync)
+      if (liveShellRef.current) resizeObserver.observe(liveShellRef.current)
+      if (footer) resizeObserver.observe(footer)
+    }
+
+    return () => {
+      cancelAnimationFrame(frameId)
+      window.removeEventListener('resize', requestSync)
+      resizeObserver?.disconnect()
+    }
+  }, [phase])
 
   // Timer
   useEffect(() => {
@@ -482,17 +529,26 @@ export default function InterviewTab() {
     }
   }
 
-  async function wrapUp() {
+  async function wrapUp({ skipOutro = false } = {}) {
     if (isWrappingUpRef.current) return
     isWrappingUpRef.current = true
+    suppressRecognitionEndRef.current = true
     setTurnState('done')
     recognitionRef.current?.stop()
+    recognitionRef.current = null
     stopSpeaking()
     window.speechSynthesis.cancel()
-    await bryantSpeak("That wraps up our interview. Thanks so much for doing a mock interview with us today! Let me put together your feedback.")
+
+    if (!skipOutro) {
+      await bryantSpeak("That wraps up our interview. Thanks so much for doing a mock interview with us today! Let me put together your feedback.")
+    }
+
     stopCamera()
     clearInterval(timerRef.current)
     setTimerActive(false)
+    setIsRecording(false)
+    setAiSpeaking(false)
+    setLiveTranscript('')
     setFeedbackLoading(true)
     setPhase('feedback')
     try {
@@ -513,6 +569,7 @@ export default function InterviewTab() {
       })
     } finally {
       setFeedbackLoading(false)
+      suppressRecognitionEndRef.current = false
       isWrappingUpRef.current = false
     }
   }
@@ -569,6 +626,11 @@ export default function InterviewTab() {
 
     recognition.onend = () => {
       setIsRecording(false)
+      if (suppressRecognitionEndRef.current || isWrappingUpRef.current) {
+        suppressRecognitionEndRef.current = false
+        setLiveTranscript('')
+        return
+      }
       const answer = finalTranscript.trim()
       if (answer) {
         setTimeout(() => handleAnswerComplete(answer), 300)
@@ -627,6 +689,7 @@ export default function InterviewTab() {
     questionsAskedRef.current = 0
     setInterviewPlan(null)
     interviewPlanRef.current = null
+    suppressRecognitionEndRef.current = false
     setCurrentFocusArea('')
     setTurnState('idle')
     setPreparing(true)
@@ -665,15 +728,17 @@ export default function InterviewTab() {
   // ── End early ──
   async function handleEnd() {
     if (isWrappingUpRef.current) return
+    suppressRecognitionEndRef.current = true
     clearInterval(timerRef.current)
     setTimerActive(false)
     stopSpeaking()
     window.speechSynthesis.cancel()
     recognitionRef.current?.stop()
+    recognitionRef.current = null
     setIsRecording(false)
     setAiSpeaking(false)
     setLiveTranscript('')
-    await wrapUp()
+    await wrapUp({ skipOutro: true })
   }
 
   function handleNewInterview() {
@@ -895,185 +960,168 @@ export default function InterviewTab() {
   // INTERVIEW — full screen, user camera + mic + transcript
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   const timerWarning = secondsLeft <= 60 && secondsLeft > 0
+  const liveStatusText = isRecording
+    ? 'Tap mic to finish'
+    : aiSpeaking
+      ? 'Listen to the question...'
+      : turnState === 'listening'
+        ? 'Tap mic to answer'
+        : preparing
+          ? 'Setting up...'
+          : 'Waiting for the next turn'
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: '#0a0e14' }}>
-
-      {/* Top bar */}
-      <div className="flex items-center justify-between px-6 py-2.5 flex-shrink-0"
-        style={{ background: 'rgba(15,19,27,0.95)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: '#ff4444' }} />
-          <span className="text-sm font-semibold text-white">Interview with Bryant</span>
-          <span className="text-xs text-gray-500 ml-1">Q{questionsAsked}</span>
-          {currentFocusArea && (
-            <span className="text-xs text-gray-500">Focus: {currentFocusArea}</span>
-          )}
+    <div
+      ref={liveShellRef}
+      className="interview-live-shell"
+      style={liveShellHeight ? { height: `${liveShellHeight}px` } : undefined}
+    >
+      <header className="interview-live-header">
+        <div className="interview-live-session">
+          <span className="interview-live-session-dot" />
+          <div>
+            <strong>Interview with Bryant</strong>
+            <div className="interview-live-session-meta">
+              <span>Q{questionsAsked}</span>
+              {currentFocusArea && <span>Focus: {currentFocusArea}</span>}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-4">
-          <span className={`font-mono text-lg font-bold ${timerWarning ? 'animate-pulse' : ''}`}
-            style={{ color: timerWarning ? '#ff4444' : '#ffcf6b' }}>
+
+        <div className="interview-live-actions">
+          <span className={`interview-live-timer ${timerWarning ? 'warning' : ''}`}>
             {formatTime(secondsLeft)}
           </span>
-          <button onClick={handleEnd}
-            className="px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-            style={{ background: 'rgba(255,68,68,0.15)', color: '#ff6b6b', border: '1px solid rgba(255,68,68,0.3)' }}>
+          <button
+            onClick={handleEnd}
+            className="secondary-btn interview-live-end-btn"
+          >
             End Interview
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="flex-1 flex min-h-0">
+      <div className="interview-live-layout">
+        <section className="interview-live-stage-card">
+          <div className="interview-live-bryant-pane">
+            <span className="interview-live-pane-label">Bryant</span>
+            <img
+              src="/bryant-avatar.svg"
+              alt="Bryant — AI Interviewer"
+              className="interview-live-bryant-avatar"
+            />
+            <div className="interview-live-bryant-copy">
+              <strong>Bryant</strong>
+              <span>AI Interviewer</span>
+            </div>
 
-        {/* Left — Your camera feed + mic button */}
-        <div className="flex-1 relative flex items-center justify-center" style={{ background: '#0a0e14' }}>
-
-          {/* User camera — takes up the main area */}
-          <video ref={videoRef} autoPlay muted playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ transform: 'scaleX(-1)', filter: 'brightness(0.9)' }} />
-
-          {/* Dark gradient at bottom for controls */}
-          <div className="absolute inset-x-0 bottom-0 h-48 z-10"
-            style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)' }} />
-
-          {/* REC badge top left */}
-          <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 rounded-lg z-10"
-            style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}>
-            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#ff4444' }} />
-            <span className="text-xs font-medium text-white">Recording</span>
-          </div>
-
-          {/* Bryant speaking indicator — top center */}
-          {aiSpeaking && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-3 px-5 py-2.5 rounded-full z-10"
-              style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}>
-              {/* Mini sound bars */}
-              <div className="flex items-end gap-0.5 h-4">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="w-[2px] rounded-full"
-                    style={{
-                      background: '#74a0ff',
-                      height: `${3 + Math.abs(Math.sin(Date.now() / 150 + i * 0.8)) * 13}px`,
-                    }} />
-                ))}
+            {(aiSpeaking || preparing) && (
+              <div className={`interview-live-speaking-pill ${preparing ? 'preparing' : ''}`}>
+                <div className={`interview-live-speaking-bars ${preparing ? 'loading' : ''}`}>
+                  {[0, 1, 2, 3, 4].map((bar) => (
+                    <span key={bar}></span>
+                  ))}
+                </div>
+                <span>{preparing ? 'Preparing questions...' : 'Bryant is speaking...'}</span>
               </div>
-              <span className="text-xs font-medium text-white">Bryant is speaking...</span>
-            </div>
-          )}
-
-          {preparing && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-5 py-2.5 rounded-full z-10"
-              style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}>
-              <div className="w-3.5 h-3.5 rounded-full border-2 border-t-transparent animate-spin"
-                style={{ borderColor: '#74a0ff', borderTopColor: 'transparent' }} />
-              <span className="text-xs font-medium text-white">Preparing questions...</span>
-            </div>
-          )}
-
-          {/* Bottom controls — mic button center */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10">
-
-            {/* Status text */}
-            <span className="text-xs font-medium px-3 py-1 rounded-full"
-              style={{
-                background: 'rgba(0,0,0,0.5)',
-                color: isRecording ? '#ff6f91' : turnState === 'listening' ? '#4ade80' : '#999',
-              }}>
-              {isRecording ? 'Tap mic to finish'
-                : aiSpeaking ? 'Listen to the question...'
-                : turnState === 'listening' ? 'Tap mic to answer'
-                : preparing ? 'Setting up...'
-                : ''}
-            </span>
-
-            {/* Big circular mic button */}
-            <button
-              onClick={toggleMic}
-              disabled={turnState !== 'listening' && !isRecording}
-              className="w-16 h-16 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{
-                background: isRecording ? '#ff6f91' : '#fff',
-                boxShadow: isRecording
-                  ? '0 0 0 6px rgba(255,111,145,0.25), 0 0 40px rgba(255,111,145,0.4)'
-                  : '0 0 0 4px rgba(255,255,255,0.15)',
-              }}
-            >
-              {isRecording ? (
-                /* Stop icon */
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
-                  <rect x="6" y="6" width="12" height="12" rx="2" />
-                </svg>
-              ) : (
-                /* Mic icon */
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                  stroke="#0a0e14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                  <line x1="12" y1="19" x2="12" y2="23" />
-                  <line x1="8" y1="23" x2="16" y2="23" />
-                </svg>
-              )}
-            </button>
+            )}
           </div>
-        </div>
 
-        {/* Right — Live transcript */}
-        <div className="flex flex-col" style={{
-          width: '380px',
-          borderLeft: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(15,19,27,0.98)',
-        }}>
-          <div className="px-5 py-3.5 flex-shrink-0"
-            style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-            <h3 className="text-sm font-semibold text-white">Live Transcript</h3>
+          <div className="interview-live-user-pane">
+            <div className="interview-live-user-top">
+              <span className="interview-live-pane-label">You</span>
+              <span className="interview-live-recording-pill">
+                <span className="interview-live-recording-dot" />
+                Camera Live
+              </span>
+            </div>
+
+            <div className="interview-live-video-frame">
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                className="interview-live-video"
+              />
+            </div>
+
+            <div className="interview-live-controls">
+              <span className={`interview-live-turn-pill ${isRecording ? 'recording' : turnState === 'listening' ? 'listening' : ''}`}>
+                {liveStatusText}
+              </span>
+
+              <button
+                onClick={toggleMic}
+                disabled={turnState !== 'listening' && !isRecording}
+                className={`interview-live-mic-btn ${isRecording ? 'recording' : ''}`}
+              >
+                {isRecording ? (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0a0e14"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside className="interview-live-chat-card">
+          <div className="interview-live-chat-header">
+            <div>
+              <p className="eyebrow">Conversation</p>
+              <h3>Interview Transcript</h3>
+            </div>
+
+            {currentFocusArea && (
+              <span className="interview-live-focus-chip">{currentFocusArea}</span>
+            )}
           </div>
 
           {interviewError && (
-            <div
-              className="mx-4 mt-4 px-3 py-2 rounded-lg text-[11px] leading-relaxed flex-shrink-0"
-              style={{
-                background: 'rgba(255,111,145,0.08)',
-                border: '1px solid rgba(255,111,145,0.22)',
-                color: '#ffd7e2',
-              }}
-            >
+            <div className="interview-live-error">
               {interviewError}
             </div>
           )}
 
           {interviewPlan && (
-            <div
-              className="px-4 py-4 space-y-3 flex-shrink-0"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}
-            >
+            <div className="interview-live-context">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-gray-500">Role Focus</p>
-                <p className="text-xs font-semibold text-white mt-1">
+                <p className="eyebrow">Role Focus</p>
+                <h4>
                   {interviewPlan.roleTitle}
                   {interviewPlan.companyName ? ` · ${interviewPlan.companyName}` : ''}
-                </p>
+                </h4>
                 {interviewPlan.candidateSummary && (
-                  <p className="text-[11px] leading-relaxed text-gray-400 mt-2">
-                    {interviewPlan.candidateSummary}
-                  </p>
+                  <p>{interviewPlan.candidateSummary}</p>
                 )}
               </div>
 
               {interviewPlan.focusAreas?.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="interview-live-focus-list">
                   {interviewPlan.focusAreas.slice(0, 4).map((area) => {
                     const isActive = area.title === currentFocusArea
 
                     return (
                       <span
                         key={area.title}
-                        className="px-2.5 py-1 rounded-full text-[10px] font-medium"
-                        style={{
-                          background: isActive ? 'rgba(116,160,255,0.16)' : 'rgba(255,255,255,0.05)',
-                          border: `1px solid ${isActive ? 'rgba(116,160,255,0.22)' : 'rgba(255,255,255,0.08)'}`,
-                          color: isActive ? '#9bb8ff' : '#cbd5e1',
-                        }}
+                        className={`interview-live-focus-tag ${isActive ? 'active' : ''}`}
                       >
                         {area.title}
                       </span>
@@ -1084,53 +1132,45 @@ export default function InterviewTab() {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+          <div className="interview-live-chat-log">
             {chatLog.map((msg, i) => (
-              <div key={i} className={`flex gap-2.5 ${msg.role === 'you' ? 'flex-row-reverse' : ''}`}>
-                <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold"
-                  style={{
-                    background: msg.role === 'bryant' ? '#74a0ff' : '#ff6f91',
-                    color: '#fff',
-                  }}>
+              <div
+                key={i}
+                className={`interview-live-message ${msg.role === 'you' ? 'you' : 'bryant'}`}
+              >
+                <div className="interview-live-message-avatar">
                   {msg.role === 'bryant' ? 'B' : 'Y'}
                 </div>
-                <div className="rounded-xl px-3 py-2.5 max-w-[82%]" style={{
-                  background: msg.role === 'bryant' ? 'rgba(116,160,255,0.1)' : 'rgba(255,111,145,0.1)',
-                  border: `1px solid ${msg.role === 'bryant' ? 'rgba(116,160,255,0.15)' : 'rgba(255,111,145,0.15)'}`,
-                }}>
-                  <p className="text-[10px] font-semibold mb-1" style={{
-                    color: msg.role === 'bryant' ? '#74a0ff' : '#ff6f91',
-                  }}>{msg.role === 'bryant' ? 'Bryant' : 'You'}</p>
-                  <p className="text-xs leading-relaxed text-gray-300">{msg.text}</p>
+                <div className="interview-live-message-bubble">
+                  <p className="interview-live-message-label">
+                    {msg.role === 'bryant' ? 'Bryant' : 'You'}
+                  </p>
+                  <p className="interview-live-message-text">{msg.text}</p>
                 </div>
               </div>
             ))}
 
-            {/* Live speech */}
             {isRecording && liveTranscript && (
-              <div className="flex gap-2.5 flex-row-reverse">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold"
-                  style={{ background: '#ff6f91', color: '#fff' }}>Y</div>
-                <div className="rounded-xl px-3 py-2.5 max-w-[82%]"
-                  style={{ background: 'rgba(255,111,145,0.05)', border: '1px solid rgba(255,111,145,0.3)' }}>
-                  <p className="text-[10px] font-semibold mb-1" style={{ color: '#ff6f91' }}>You (live)</p>
-                  <p className="text-xs leading-relaxed text-gray-200">{liveTranscript}</p>
+              <div className="interview-live-message you live">
+                <div className="interview-live-message-avatar">Y</div>
+                <div className="interview-live-message-bubble">
+                  <p className="interview-live-message-label">You (live)</p>
+                  <p className="interview-live-message-text">{liveTranscript}</p>
                 </div>
               </div>
             )}
 
             {aiSpeaking && (
-              <div className="flex items-center gap-1 px-3 py-1">
-                {[0, 1, 2].map(i => (
-                  <span key={i} className="w-1.5 h-1.5 rounded-full animate-bounce"
-                    style={{ background: '#74a0ff', animationDelay: `${i * 0.15}s` }} />
+              <div className="interview-live-bryant-typing">
+                {[0, 1, 2].map((dot) => (
+                  <span key={dot}></span>
                 ))}
               </div>
             )}
 
             <div ref={chatEndRef} />
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   )

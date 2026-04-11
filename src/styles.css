@@ -3208,12 +3208,601 @@ select:focus {
   margin: -8px 0 16px;
 }
 
+/* ── Live Interview ── */
+
+.interview-live-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.interview-live-header,
+.interview-live-stage-card,
+.interview-live-chat-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.interview-live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+}
+
+.interview-live-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.interview-live-session strong {
+  display: block;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.interview-live-session-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #ff6f91;
+  box-shadow: 0 0 0 6px rgba(255, 111, 145, 0.16);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+.interview-live-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.interview-live-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.interview-live-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+.interview-live-timer.warning {
+  color: var(--rose);
+}
+
+.interview-live-end-btn {
+  color: #ff889f;
+  border-color: rgba(255, 111, 145, 0.3);
+  background: rgba(255, 111, 145, 0.08);
+}
+
+.interview-live-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
+  gap: 10px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.interview-live-stage-card {
+  display: grid;
+  grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+}
+
+.interview-live-bryant-pane,
+.interview-live-user-pane {
+  position: relative;
+  min-height: 0;
+}
+
+.interview-live-bryant-pane {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 24px 20px 18px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(116, 160, 255, 0.12) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(35, 41, 52, 0.96), rgba(18, 22, 29, 0.92));
+}
+
+.interview-live-pane-label {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(116, 160, 255, 0.18);
+  background: rgba(9, 11, 16, 0.55);
+  color: var(--soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.interview-live-bryant-avatar {
+  width: min(100%, 196px);
+  max-height: calc(100% - 132px);
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.interview-live-bryant-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.interview-live-bryant-copy strong {
+  font-size: 1.28rem;
+  color: var(--text);
+}
+
+.interview-live-bryant-copy span {
+  color: var(--blue);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.interview-live-speaking-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(116, 160, 255, 0.18);
+  background: rgba(9, 11, 16, 0.68);
+  color: var(--soft);
+  font-size: 0.78rem;
+}
+
+.interview-live-speaking-pill.preparing {
+  border-color: rgba(255, 207, 107, 0.16);
+}
+
+.interview-live-speaking-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.interview-live-speaking-bars span {
+  width: 3px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+  animation: wave 1s ease-in-out infinite alternate;
+}
+
+.interview-live-speaking-bars span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.interview-live-speaking-bars span:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.interview-live-speaking-bars span:nth-child(4) {
+  animation-delay: 360ms;
+}
+
+.interview-live-speaking-bars span:nth-child(5) {
+  animation-delay: 480ms;
+}
+
+.interview-live-speaking-bars.loading span {
+  background: var(--amber);
+}
+
+.interview-live-user-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(15, 19, 27, 0.94);
+}
+
+.interview-live-user-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.interview-live-user-top .interview-live-pane-label {
+  position: static;
+}
+
+.interview-live-recording-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 111, 145, 0.08);
+  border: 1px solid rgba(255, 111, 145, 0.18);
+  color: #ffd7e2;
+  font-size: 0.74rem;
+}
+
+.interview-live-recording-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rose);
+  animation: pulse 2s ease-out infinite;
+}
+
+.interview-live-video-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius) + 2px);
+  border: 1px solid rgba(215, 227, 255, 0.1);
+  background:
+    radial-gradient(circle at top, rgba(116, 160, 255, 0.12), transparent 45%),
+    linear-gradient(180deg, rgba(22, 28, 38, 0.98), rgba(8, 10, 14, 0.98));
+  min-height: 0;
+}
+
+.interview-live-video-frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+  pointer-events: none;
+}
+
+.interview-live-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  filter: brightness(0.94);
+  display: block;
+}
+
+.interview-live-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.interview-live-turn-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.interview-live-turn-pill.listening {
+  color: #9ce7b6;
+  border-color: rgba(74, 222, 128, 0.18);
+  background: rgba(74, 222, 128, 0.08);
+}
+
+.interview-live-turn-pill.recording {
+  color: #ffd7e2;
+  border-color: rgba(255, 111, 145, 0.18);
+  background: rgba(255, 111, 145, 0.08);
+}
+
+.interview-live-mic-btn {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+  transition: 180ms ease;
+}
+
+.interview-live-mic-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.interview-live-mic-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.interview-live-mic-btn.recording {
+  background: var(--rose);
+  box-shadow: 0 0 0 6px rgba(255, 111, 145, 0.18), 0 0 30px rgba(255, 111, 145, 0.26);
+}
+
+.interview-live-chat-card {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+.interview-live-chat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.interview-live-chat-header h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+.interview-live-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(116, 160, 255, 0.1);
+  border: 1px solid rgba(116, 160, 255, 0.18);
+  color: #c6d6ff;
+  font-size: 0.74rem;
+}
+
+.interview-live-error {
+  margin: 16px 18px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 111, 145, 0.2);
+  background: rgba(255, 111, 145, 0.08);
+  color: #ffd7e2;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.interview-live-context {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.interview-live-context h4 {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.interview-live-context p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.interview-live-focus-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.interview-live-focus-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--soft);
+  font-size: 0.72rem;
+}
+
+.interview-live-focus-tag.active {
+  border-color: rgba(116, 160, 255, 0.2);
+  background: rgba(116, 160, 255, 0.1);
+  color: #c6d6ff;
+}
+
+.interview-live-chat-log {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.interview-live-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.interview-live-message.you {
+  flex-direction: row-reverse;
+}
+
+.interview-live-message-avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--blue);
+}
+
+.interview-live-message.you .interview-live-message-avatar {
+  background: var(--rose);
+}
+
+.interview-live-message-bubble {
+  max-width: min(100%, 520px);
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1px solid rgba(116, 160, 255, 0.14);
+  background: rgba(116, 160, 255, 0.08);
+}
+
+.interview-live-message.you .interview-live-message-bubble {
+  border-color: rgba(255, 111, 145, 0.16);
+  background: rgba(255, 111, 145, 0.08);
+}
+
+.interview-live-message.live .interview-live-message-bubble {
+  border-style: dashed;
+}
+
+.interview-live-message-label {
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.interview-live-message.you .interview-live-message-label {
+  color: var(--rose);
+}
+
+.interview-live-message-text {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.interview-live-bryant-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 42px;
+}
+
+.interview-live-bryant-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.interview-live-bryant-typing span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.interview-live-bryant-typing span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
 @media (min-width: 1200px) {
   .split-heading .tab-page-title,
   .dashboard-header .tab-page-title,
   .premium-hero .tab-page-title,
   .section-heading .tab-page-title {
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 1180px) {
+  .interview-live-layout {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .interview-live-shell {
+    min-height: 0;
+    height: auto !important;
+    overflow: visible;
+  }
+
+  .interview-live-stage-card {
+    min-height: 640px;
+    height: auto;
+  }
+
+  .interview-live-chat-card {
+    min-height: 520px;
+    height: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .interview-live-header,
+  .interview-live-actions,
+  .interview-live-user-top,
+  .interview-live-controls,
+  .interview-live-chat-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .interview-live-shell {
+    gap: 14px;
+  }
+
+  .interview-live-header,
+  .interview-live-user-pane,
+  .interview-live-chat-header,
+  .interview-live-context,
+  .interview-live-chat-log {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .interview-live-stage-card {
+    grid-template-rows: minmax(240px, auto) minmax(320px, auto);
+    min-height: 0;
+  }
+
+  .interview-live-bryant-pane {
+    padding: 24px 18px 18px;
+  }
+
+  .interview-live-bryant-avatar {
+    width: min(100%, 180px);
+  }
+
+  .interview-live-chat-card {
+    min-height: 440px;
+  }
+
+  .interview-live-message-bubble {
+    max-width: 100%;
   }
 }
 
