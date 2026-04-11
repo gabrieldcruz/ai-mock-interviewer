@@ -2649,6 +2649,149 @@ select:focus {
   align-self: start;
 }
 
+.network-message-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.network-thread-list-card,
+.network-thread-panel {
+  min-height: 0;
+}
+
+.network-thread-list {
+  display: grid;
+  gap: 10px;
+}
+
+.network-thread-list-item {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 14px;
+  transition: 180ms ease;
+}
+
+.network-thread-list-item:hover,
+.network-thread-list-item.active {
+  border-color: rgba(116, 160, 255, 0.48);
+  background: rgba(116, 160, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.network-thread-list-item strong,
+.network-thread-list-item span,
+.network-thread-list-item small {
+  display: block;
+}
+
+.network-thread-list-item span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.network-thread-list-item small {
+  color: var(--soft);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.network-thread-subtitle {
+  margin: -4px 0 16px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.network-message-log {
+  display: grid;
+  gap: 12px;
+}
+
+.network-message-bubble {
+  display: grid;
+  gap: 8px;
+  max-width: min(100%, 720px);
+  padding: 14px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.network-message-bubble.inbound {
+  justify-self: start;
+  border-color: rgba(116, 160, 255, 0.24);
+  background: rgba(116, 160, 255, 0.08);
+}
+
+.network-message-bubble.outbound {
+  justify-self: end;
+  border-color: rgba(255, 111, 145, 0.24);
+  background: rgba(255, 111, 145, 0.08);
+}
+
+.network-message-bubble strong {
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.network-message-bubble p {
+  margin: 0;
+  color: var(--soft);
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.network-message-meta {
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.network-message-empty {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border: 1px dashed rgba(116, 160, 255, 0.24);
+  border-radius: var(--radius);
+  background: rgba(116, 160, 255, 0.05);
+  text-align: center;
+  padding: 24px;
+}
+
+.network-message-empty strong {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.network-message-empty p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.network-thread-status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(116, 160, 255, 0.22);
+  background: rgba(116, 160, 255, 0.09);
+  color: var(--blue);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.network-thread-status.error {
+  border-color: rgba(255, 111, 145, 0.22);
+  background: rgba(255, 111, 145, 0.08);
+  color: #ffd7e2;
+}
+
 .premium-outreach {
   margin: 16px 0;
   padding: 14px;
@@ -3039,7 +3182,8 @@ select:focus {
   .interview-shell,
   .interview-main,
   .resume-layout,
-  .network-layout {
+  .network-layout,
+  .network-message-layout {
     grid-template-columns: 1fr;
   }
 
