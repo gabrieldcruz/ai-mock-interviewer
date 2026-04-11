@@ -54,30 +54,38 @@ function collectProfileSignals(profile) {
 function buildJobSearchProfile(profile) {
   const { roles, industries, companies, skills, experienceTitles, projectTech } = collectProfileSignals(profile)
   const signals = unique([...skills, ...projectTech]).slice(0, 2)
-  const primaryIndustry = industries[0]
   const primaryRole = roles[0] || experienceTitles[0]
-  const primaryCompany = companies[0]
   const fallbackRole = primaryRole || 'entry level'
-  const queries = unique([
-    unique([fallbackRole, primaryIndustry].filter(Boolean)).join(' '),
+  const companyQueries = companies.map(company =>
+    unique([fallbackRole, company, signals[0]].filter(Boolean)).join(' ')
+  )
+  const industryQueries = industries.map(industry =>
+    unique([fallbackRole, industry, signals[0]].filter(Boolean)).join(' ')
+  )
+  const fallbackQueries = [
     unique([fallbackRole, ...signals].filter(Boolean)).join(' '),
-    unique([fallbackRole, primaryCompany].filter(Boolean)).join(' '),
     fallbackRole,
-    primaryIndustry ? `${primaryIndustry} jobs` : '',
     signals.length ? `entry level ${signals[0]}` : '',
     'entry level jobs',
-  ])
+  ]
+  const queries = unique([
+    ...companyQueries.slice(0, 5),
+    ...industryQueries.slice(0, 2),
+    ...fallbackQueries,
+  ]).slice(0, 8)
 
   const displayQuery = unique([
     fallbackRole,
-    primaryIndustry,
-    primaryCompany,
+    ...companies,
+    ...industries,
     ...signals,
   ]).join(' ')
 
   return {
     displayQuery,
     queries,
+    targetCompanies: companies,
+    targetIndustries: industries,
   }
 }
 
@@ -111,10 +119,77 @@ function getJobText(job) {
   ].join(' ')
 }
 
+function normalizeMatchText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+function jobMatchesCompany(job, company) {
+  const employer = normalizeMatchText(job.employer)
+  const targetCompany = normalizeMatchText(company)
+
+  return Boolean(employer && targetCompany && (
+    employer === targetCompany
+    || employer.includes(targetCompany)
+    || targetCompany.includes(employer)
+  ))
+}
+
+function jobMatchesIndustry(job, industry) {
+  const jobText = normalizeMatchText(getJobText(job))
+  const targetIndustry = normalizeMatchText(industry)
+
+  return Boolean(jobText && targetIndustry && jobText.includes(targetIndustry))
+}
+
+function getTargetMatch(job, profile) {
+  const signals = collectProfileSignals(profile)
+  const matchedCompanies = signals.companies.filter(company => jobMatchesCompany(job, company))
+  const matchedIndustries = signals.industries.filter(industry => jobMatchesIndustry(job, industry))
+
+  return {
+    matchedCompanies,
+    matchedIndustries,
+  }
+}
+
+function getRankingScore(job, profile) {
+  const confidence = getConfidence(job, profile)
+  const targetMatch = getTargetMatch(job, profile)
+
+  return confidence.score
+    + (targetMatch.matchedCompanies.length ? 1000 : 0)
+    + Math.min(150, targetMatch.matchedIndustries.length * 50)
+}
+
+function getJobKey(job) {
+  return [
+    job.id,
+    normalizeMatchText(job.title),
+    normalizeMatchText(job.employer),
+    normalizeMatchText(job.location || [job.city, job.state, job.country].filter(Boolean).join(' ')),
+  ].filter(Boolean).join('|')
+}
+
+function dedupeJobs(jobs) {
+  const seen = new Set()
+
+  return jobs.filter(job => {
+    const key = getJobKey(job)
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function getConfidence(job, profile) {
   const signals = collectProfileSignals(profile)
   const jobText = getJobText(job).toLowerCase()
   const jobTokens = new Set(tokenize(jobText))
+  const matchedCompanies = signals.companies.filter(company => jobMatchesCompany(job, company))
   const matchedSkills = signals.skills.filter(skill => jobText.includes(skill.toLowerCase()))
   const matchedTech = signals.projectTech.filter(tech => jobText.includes(tech.toLowerCase()))
   const matchedRoles = signals.roles.filter(role => jobText.includes(role.toLowerCase()))
@@ -122,6 +197,7 @@ function getConfidence(job, profile) {
   const resumeTokens = tokenize(signals.keywords.join(' '))
   const tokenMatches = resumeTokens.filter(token => jobTokens.has(token))
   const matchedKeywords = unique([
+    ...matchedCompanies,
     ...matchedRoles,
     ...matchedIndustries,
     ...matchedSkills,
@@ -131,6 +207,7 @@ function getConfidence(job, profile) {
 
   const score = Math.min(98, Math.max(12,
     24
+    + Math.min(20, matchedCompanies.length * 20)
     + Math.min(24, matchedRoles.length * 12)
     + Math.min(12, matchedIndustries.length * 8)
     + Math.min(30, unique([...matchedSkills, ...matchedTech]).length * 6)
@@ -198,47 +275,62 @@ export default function JobSearchPanel({ profile }) {
   const [error, setError] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
   const lastAutoSearch = useRef('')
+  const searchRunId = useRef(0)
 
   async function runSearch(queries) {
     const searchQueries = unique(queries)
     if (!searchQueries.length) return
 
+    const runId = searchRunId.current + 1
+    searchRunId.current = runId
     lastAutoSearch.current = searchQueries.join('|')
     setLoading(true)
     setError('')
     setJobs([])
+    setSelectedJobIndex(0)
+    setActiveQuery(searchProfile.displayQuery || searchQueries[0])
+
+    let hasPartialResults = false
 
     try {
-      let lastResults = []
-      let lastQuery = searchQueries[0]
+      const resultsByQuery = []
 
       for (const query of searchQueries) {
         const results = await searchJobs({
           query,
           location: 'United States',
           page: 1,
-          numPages: 3,
+          numPages: 1,
           employmentTypes: ['FULLTIME', 'PARTTIME', 'INTERN'],
         })
 
-        lastResults = results
-        lastQuery = query
+        if (results.length > 0) {
+          resultsByQuery.push({
+            query,
+            results,
+          })
 
-        if (results.length > 0) break
+          const rankedResults = dedupeJobs(resultsByQuery.flatMap(item => item.results)).sort(
+            (a, b) => getRankingScore(b, profile) - getRankingScore(a, profile)
+          )
+
+          if (searchRunId.current !== runId) return
+
+          hasPartialResults = true
+          setJobs(rankedResults)
+          setSelectedJobIndex(currentIndex => Math.min(currentIndex, Math.max(0, rankedResults.length - 1)))
+        }
       }
-
-      const rankedResults = [...lastResults].sort(
-        (a, b) => getConfidence(b, profile).score - getConfidence(a, profile).score
-      )
-
-      setJobs(rankedResults)
-      setActiveQuery(lastQuery)
-      setSelectedJobIndex(0)
     } catch (err) {
-      setJobs([])
-      setError(err instanceof Error ? err.message : 'Unable to search jobs')
+      if (searchRunId.current !== runId) return
+      if (!hasPartialResults) {
+        setJobs([])
+        setError(err instanceof Error ? err.message : 'Unable to search jobs')
+      }
     } finally {
-      setLoading(false)
+      if (searchRunId.current === runId) {
+        setLoading(false)
+      }
     }
   }
 

@@ -21,7 +21,6 @@ function AppRoutes({ session }) {
   }
 
   const needsOnboarding = !profile?.onboarding
-
   return (
     <Routes>
       <Route path="/auth" element={<Navigate to="/dashboard" />} />

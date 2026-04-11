@@ -36,6 +36,7 @@ export default function Profile() {
   const [selectedRoles, setSelectedRoles] = useState(onboarding.target_roles || [])
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (profile?.onboarding) {
@@ -47,6 +48,7 @@ export default function Profile() {
 
   function toggleItem(item, list, setList) {
     setSaved(false)
+    setError(null)
     setList(list.includes(item) ? list.filter(i => i !== item) : [...list, item])
   }
 
@@ -60,6 +62,7 @@ export default function Profile() {
   async function handleSave() {
     setSaving(true)
     setSaved(false)
+    setError(null)
 
     const { error } = await supabase
       .from('profiles')
@@ -76,6 +79,8 @@ export default function Profile() {
     if (!error) {
       setSaved(true)
       reload()
+    } else {
+      setError(error.message)
     }
     setSaving(false)
   }
@@ -142,6 +147,7 @@ export default function Profile() {
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
         {saved && <span style={{ color: 'var(--blue)' }}>Saved!</span>}
+        {error && <span style={{ color: 'var(--rose)' }}>{error}</span>}
       </div>
     </>
   )

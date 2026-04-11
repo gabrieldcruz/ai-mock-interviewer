@@ -1,4 +1,76 @@
-export default function Networking() {
+import { useEffect, useState } from 'react'
+import { supabase } from '../../lib/supabase'
+import { useProfile } from '../../context/ProfileContext'
+
+const NETWORK_USERS = [
+  {
+    id: 'maya',
+    name: 'Maya Chen',
+    role: 'Product Manager',
+    company: 'Microsoft',
+    location: 'Seattle, WA',
+    headline: 'Ships student-first AI tools and mentors early career PMs.',
+    connection: '2nd',
+    match: 'Target company',
+    shared: 'AI products, resume projects, University alumni',
+    outreach: 'Ask about moving from technical projects into product interviews.',
+    className: 'premium-node n1',
+  },
+  {
+    id: 'jordan',
+    name: 'Jordan Ellis',
+    role: 'University Recruiter',
+    company: 'Nvidia',
+    location: 'Santa Clara, CA',
+    headline: 'Hiring interns and new grads for platform engineering teams.',
+    connection: '3rd',
+    match: 'Recruiting path',
+    shared: 'Target industry, machine learning, campus recruiting',
+    outreach: 'Ask what makes new grad engineering applicants stand out.',
+    className: 'premium-node n2',
+  },
+  {
+    id: 'priya',
+    name: 'Priya Raman',
+    role: 'Software Engineer',
+    company: 'Stripe',
+    location: 'New York, NY',
+    headline: 'Backend engineer building payments infrastructure.',
+    connection: '2nd',
+    match: 'Role match',
+    shared: 'Backend systems, fintech, JavaScript',
+    outreach: 'Ask how to prepare for system design as an entry-level candidate.',
+    className: 'premium-node n3',
+  },
+  {
+    id: 'sam',
+    name: 'Sam Taylor',
+    role: 'Data Scientist',
+    company: 'Netflix',
+    location: 'Los Gatos, CA',
+    headline: 'Turns user behavior into recommendation insights.',
+    connection: 'Alumni',
+    match: 'Industry match',
+    shared: 'Data projects, entertainment tech, Python',
+    outreach: 'Ask about portfolio projects for data science interviews.',
+    className: 'premium-node n4',
+  },
+  {
+    id: 'nia',
+    name: 'Nia Brooks',
+    role: 'Strategy Consultant',
+    company: 'Bain',
+    location: 'Boston, MA',
+    headline: 'Works with technology clients on growth strategy.',
+    connection: '2nd',
+    match: 'Warm intro',
+    shared: 'Consulting interest, case prep, student org',
+    outreach: 'Ask for one case interview habit to practice this week.',
+    className: 'premium-node n5',
+  },
+]
+
+function StandardNetworking() {
   return (
     <>
       <div className="premium-hero">
@@ -36,6 +108,328 @@ export default function Networking() {
           <button className="secondary-btn full">Draft outreach</button>
         </aside>
       </div>
+    </>
+  )
+}
+
+function PremiumNetworking() {
+  const { profile, userId, reload } = useProfile()
+  const [selectedId, setSelectedId] = useState(NETWORK_USERS[0].id)
+  const [profileTitle, setProfileTitle] = useState('')
+  const [profileDescription, setProfileDescription] = useState('')
+  const [keywords, setKeywords] = useState([])
+  const [addingKeyword, setAddingKeyword] = useState(false)
+  const [keywordDraft, setKeywordDraft] = useState('')
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [profileSaved, setProfileSaved] = useState(false)
+  const [profileError, setProfileError] = useState(null)
+  const [composerOpen, setComposerOpen] = useState(false)
+  const [emailSubject, setEmailSubject] = useState('')
+  const [emailMessage, setEmailMessage] = useState('')
+  const [emailSent, setEmailSent] = useState(false)
+  const selectedUser = NETWORK_USERS.find(user => user.id === selectedId) || NETWORK_USERS[0]
+  const resume = profile?.resume_json || {}
+  const onboarding = profile?.onboarding || {}
+  const savedNetworkingProfile = onboarding.networking_profile || {}
+  const userName = resume.name || 'Your Name'
+
+  useEffect(() => {
+    setProfileTitle(savedNetworkingProfile.title || '')
+    setProfileDescription(savedNetworkingProfile.description || '')
+    setKeywords(Array.isArray(savedNetworkingProfile.keywords) ? savedNetworkingProfile.keywords : [])
+  }, [savedNetworkingProfile.title, savedNetworkingProfile.description, savedNetworkingProfile.keywords])
+
+  function markProfileChanged() {
+    setProfileSaved(false)
+    setProfileError(null)
+  }
+
+  function addKeyword() {
+    const trimmedKeyword = keywordDraft.trim()
+    if (!trimmedKeyword) return
+
+    markProfileChanged()
+    setKeywords(currentKeywords => [...new Set([...currentKeywords, trimmedKeyword])])
+    setKeywordDraft('')
+    setAddingKeyword(false)
+  }
+
+  function openOutreachComposer() {
+    setEmailSubject(`Quick question about ${selectedUser.company}`)
+    setEmailMessage([
+      `Hi ${selectedUser.name.split(' ')[0]},`,
+      '',
+      `I saw your work as a ${selectedUser.role} at ${selectedUser.company} and wanted to reach out.`,
+      selectedUser.outreach,
+      '',
+      'Would you be open to a short chat sometime soon?',
+      '',
+      `Best,`,
+      userName,
+    ].join('\n'))
+    setEmailSent(false)
+    setComposerOpen(true)
+  }
+
+  async function saveNetworkingProfile() {
+    setSavingProfile(true)
+    setProfileSaved(false)
+    setProfileError(null)
+
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({
+        user_id: userId,
+        onboarding: {
+          ...onboarding,
+          networking_profile: {
+            title: profileTitle.trim(),
+            description: profileDescription.trim(),
+            keywords,
+          },
+        },
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' })
+
+    if (error) {
+      setProfileError(error.message)
+    } else {
+      setProfileSaved(true)
+      reload()
+    }
+
+    setSavingProfile(false)
+  }
+
+  return (
+    <>
+      <div className="premium-linkedin-profile">
+        <div className="profile-cover"></div>
+        <div className="profile-main-row">
+          <div className="profile-avatar-column">
+            <div className="profile-avatar">{userName.slice(0, 1).toUpperCase()}</div>
+            <div className="profile-save-row">
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={saveNetworkingProfile}
+                disabled={savingProfile}
+              >
+                {savingProfile ? 'Saving...' : profileSaved ? 'Profile Saved' : 'Save Profile'}
+              </button>
+              {profileError && <span className="error">{profileError}</span>}
+            </div>
+          </div>
+          <div className="profile-info-block">
+            <div className="profile-name-line">
+              <h2>{userName}</h2>
+              <span className="premium-badge">Premium development view</span>
+            </div>
+            <div className="editable-profile-fields">
+              <input
+                type="text"
+                value={profileTitle}
+                onChange={(event) => {
+                  markProfileChanged()
+                  setProfileTitle(event.target.value)
+                }}
+                placeholder="Add your title"
+                aria-label="Profile title"
+              />
+              <textarea
+                value={profileDescription}
+                onChange={(event) => {
+                  markProfileChanged()
+                  setProfileDescription(event.target.value)
+                }}
+                placeholder="Add a short profile description"
+                aria-label="Profile description"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="profile-chip-row">
+          <div className="profile-chip-actions">
+            {addingKeyword ? (
+              <div className="keyword-add-control">
+                <input
+                  type="text"
+                  value={keywordDraft}
+                  onChange={(event) => setKeywordDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') addKeyword()
+                    if (event.key === 'Escape') {
+                      setKeywordDraft('')
+                      setAddingKeyword(false)
+                    }
+                  }}
+                  placeholder="Keyword"
+                  aria-label="New profile keyword"
+                  autoFocus
+                />
+                <button type="button" className="primary-btn" onClick={addKeyword}>Save</button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => {
+                    setKeywordDraft('')
+                    setAddingKeyword(false)
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="secondary-btn keyword-add-button"
+                onClick={() => setAddingKeyword(true)}
+              >
+                Add keywords
+              </button>
+            )}
+          </div>
+          {keywords.map(keyword => (
+            <span key={keyword}>{keyword}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="network-layout premium-network-layout" style={{ marginTop: '18px' }}>
+        <div className="network-graph premium-network-web" aria-label="Premium network web">
+          <span className="node user premium-user-node">You</span>
+          {NETWORK_USERS.map(user => (
+            <button
+              key={user.id}
+              type="button"
+              className={`${user.className} ${selectedId === user.id ? 'active' : ''}`}
+              onClick={() => setSelectedId(user.id)}
+            >
+              <strong>{user.name}</strong>
+              <span>{user.company}</span>
+            </button>
+          ))}
+          <svg viewBox="0 0 700 420" aria-hidden="true">
+            <line x1="350" y1="210" x2="165" y2="95" />
+            <line x1="350" y1="210" x2="560" y2="80" />
+            <line x1="350" y1="210" x2="145" y2="315" />
+            <line x1="350" y1="210" x2="555" y2="325" />
+            <line x1="350" y1="210" x2="365" y2="55" />
+            <line x1="165" y1="95" x2="365" y2="55" />
+            <line x1="560" y1="80" x2="555" y2="325" />
+            <line x1="145" y1="315" x2="555" y2="325" />
+          </svg>
+        </div>
+
+        <aside className="profile-card premium-contact-card">
+          <span className="premium-badge">{selectedUser.match}</span>
+          <h3>{selectedUser.name}</h3>
+          <p>{selectedUser.role} at {selectedUser.company}</p>
+          <p>{selectedUser.headline}</p>
+          <div className="profile-row"><span>Connection</span><b>{selectedUser.connection}</b></div>
+          <div className="profile-row"><span>Location</span><b>{selectedUser.location}</b></div>
+          <div className="profile-row"><span>Shared signal</span><b>{selectedUser.shared}</b></div>
+          <div className="premium-outreach">
+            <span>Outreach angle</span>
+            <p>{selectedUser.outreach}</p>
+          </div>
+          <button className="primary-btn full" onClick={openOutreachComposer}>Draft outreach</button>
+        </aside>
+      </div>
+
+      {composerOpen && (
+        <div className="outreach-composer-backdrop" role="presentation">
+          <section className="outreach-composer" role="dialog" aria-modal="true" aria-labelledby="outreach-composer-title">
+            <header>
+              <div>
+                <p className="eyebrow">New message</p>
+                <h3 id="outreach-composer-title">Draft outreach</h3>
+              </div>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setComposerOpen(false)}
+              >
+                Close
+              </button>
+            </header>
+
+            <label>
+              To
+              <input type="text" value={selectedUser.name} readOnly />
+            </label>
+            <label>
+              Subject
+              <input
+                type="text"
+                value={emailSubject}
+                onChange={(event) => {
+                  setEmailSent(false)
+                  setEmailSubject(event.target.value)
+                }}
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                value={emailMessage}
+                onChange={(event) => {
+                  setEmailSent(false)
+                  setEmailMessage(event.target.value)
+                }}
+              />
+            </label>
+
+            <footer>
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={() => setEmailSent(true)}
+              >
+                Send
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setComposerOpen(false)}
+              >
+                Cancel
+              </button>
+              {emailSent && <span>Message sent in demo mode.</span>}
+            </footer>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default function Networking() {
+  const [networkMode, setNetworkMode] = useState('standard')
+
+  return (
+    <>
+      <div className="network-mode-toggle" aria-label="Networking development mode">
+        <span>Development mode</span>
+        <div>
+          <button
+            type="button"
+            className={networkMode === 'standard' ? 'active' : ''}
+            onClick={() => setNetworkMode('standard')}
+          >
+            Standard
+          </button>
+          <button
+            type="button"
+            className={networkMode === 'premium' ? 'active' : ''}
+            onClick={() => setNetworkMode('premium')}
+          >
+            Premium
+          </button>
+        </div>
+      </div>
+
+      {networkMode === 'premium' ? <PremiumNetworking /> : <StandardNetworking />}
     </>
   )
 }

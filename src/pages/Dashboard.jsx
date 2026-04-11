@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../context/ProfileContext'
 import Interview from './tabs/Interview'
@@ -28,7 +28,57 @@ function TabContent({ tab }) {
 
 export default function Dashboard({ session }) {
   const [activeTab, setActiveTab] = useState('interview')
-  const { loading } = useProfile()
+  const { profile, loading } = useProfile()
+  const [editingName, setEditingName] = useState(false)
+  const [draftName, setDraftName] = useState('')
+  const [localDisplayName, setLocalDisplayName] = useState('')
+  const [savingName, setSavingName] = useState(false)
+  const [nameError, setNameError] = useState(null)
+  const metadataDisplayName = session.user.user_metadata?.full_name
+    || session.user.user_metadata?.name
+    || ''
+  const displayName = localDisplayName
+    || profile?.display_name
+    || metadataDisplayName
+    || session.user.email
+
+  useEffect(() => {
+    setLocalDisplayName('')
+  }, [metadataDisplayName])
+
+  function openNameEditor() {
+    setDraftName(displayName === session.user.email ? '' : displayName)
+    setNameError(null)
+    setEditingName(true)
+  }
+
+  async function saveDisplayName() {
+    const trimmedName = draftName.trim()
+    if (!trimmedName) {
+      setNameError('Enter a name before saving.')
+      return
+    }
+
+    setSavingName(true)
+    setNameError(null)
+
+    const { error: authError } = await supabase.auth.updateUser({
+      data: {
+        name: trimmedName,
+        full_name: trimmedName,
+      },
+    })
+
+    if (authError) {
+      setNameError(authError.message)
+      setSavingName(false)
+      return
+    }
+
+    setLocalDisplayName(trimmedName)
+    setEditingName(false)
+    setSavingName(false)
+  }
 
   if (loading) {
     return (
@@ -66,7 +116,70 @@ export default function Dashboard({ session }) {
         </nav>
 
         <div className="sidebar-card">
-          <p className="eyebrow" style={{ marginBottom: '8px' }}>{session.user.email}</p>
+          {editingName ? (
+            <div style={{ display: 'grid', gap: '10px', marginBottom: '12px' }}>
+              <label style={{ display: 'grid', gap: '6px', color: 'var(--muted)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                Display name
+                <input
+                  type="text"
+                  value={draftName}
+                  onChange={(e) => {
+                    setNameError(null)
+                    setDraftName(e.target.value)
+                  }}
+                  placeholder="Your name"
+                  autoFocus
+                />
+              </label>
+              {nameError && <p style={{ color: 'var(--rose)', margin: 0, fontSize: '0.82rem' }}>{nameError}</p>}
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ flex: 1, padding: '8px', fontSize: '0.85rem' }}
+                  onClick={saveDisplayName}
+                  disabled={savingName}
+                >
+                  {savingName ? 'Saving...' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  style={{ flex: 1, padding: '8px', fontSize: '0.85rem' }}
+                  onClick={() => {
+                    setEditingName(false)
+                    setNameError(null)
+                  }}
+                  disabled={savingName}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="eyebrow"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '100%',
+                minHeight: '34px',
+                marginBottom: '10px',
+                padding: 0,
+                background: 'none',
+                border: 'none',
+                color: 'var(--blue)',
+                cursor: 'pointer',
+                font: 'inherit',
+                textAlign: 'center',
+              }}
+              onClick={openNameEditor}
+            >
+              {displayName}
+            </button>
+          )}
           <button
             className="secondary-btn"
             style={{ width: '100%', padding: '8px', fontSize: '0.85rem' }}

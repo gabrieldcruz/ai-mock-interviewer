@@ -4,6 +4,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true)
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -27,7 +28,23 @@ export default function Auth() {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setError(error.message)
     } else {
-      const { error } = await supabase.auth.signUp({ email, password })
+      const trimmedName = name.trim()
+      if (!trimmedName) {
+        setError('Enter your name to create an account.')
+        setLoading(false)
+        return
+      }
+
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name: trimmedName,
+            full_name: trimmedName,
+          },
+        },
+      })
       if (error) {
         setError(error.message)
       } else {
@@ -69,6 +86,19 @@ export default function Auth() {
                 Sign up
               </button>
             </div>
+
+            {!isLogin && (
+              <label>
+                Name
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Ramirez"
+                  required
+                />
+              </label>
+            )}
 
             <label>
               Email

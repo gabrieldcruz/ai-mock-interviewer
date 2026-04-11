@@ -1481,6 +1481,351 @@ textarea:focus {
     var(--panel);
 }
 
+.network-mode-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.network-mode-toggle span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.network-mode-toggle div {
+  display: flex;
+  gap: 8px;
+}
+
+.network-mode-toggle button {
+  min-width: 96px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--soft);
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.network-mode-toggle button.active {
+  border-color: rgba(116, 160, 255, 0.55);
+  background: rgba(116, 160, 255, 0.16);
+  color: var(--blue);
+}
+
+.premium-linkedin-profile {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.profile-cover {
+  min-height: 132px;
+  background:
+    linear-gradient(135deg, rgba(116, 160, 255, 0.48), rgba(77, 211, 160, 0.22)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent);
+}
+
+.profile-main-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+  padding: 18px 24px;
+  margin-top: 0;
+}
+
+.profile-avatar-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border: 1px solid rgba(116, 160, 255, 0.34);
+  border-radius: 50%;
+  background: var(--blue);
+  color: #06111f;
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.profile-info-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.profile-name-line .premium-badge {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.profile-main-row h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  line-height: 1;
+}
+
+.profile-main-row p {
+  margin: 0 0 5px;
+  color: var(--soft);
+}
+
+.editable-profile-fields {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.editable-profile-fields input,
+.editable-profile-fields textarea {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.editable-profile-fields input {
+  font-weight: 800;
+}
+
+.editable-profile-fields textarea {
+  min-height: 74px;
+  line-height: 1.45;
+}
+
+.profile-save-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-save-row button {
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+.profile-save-row span {
+  color: var(--blue);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.profile-save-row span.error {
+  color: var(--rose);
+}
+
+.profile-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px 24px;
+}
+
+.profile-chip-row span {
+  border: 1px solid rgba(116, 160, 255, 0.26);
+  border-radius: 999px;
+  padding: 8px 10px;
+  color: var(--blue);
+  background: rgba(116, 160, 255, 0.09);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.profile-chip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.profile-chip-actions .profile-save-row span {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.keyword-add-button {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.keyword-add-control {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.keyword-add-control input {
+  width: 180px;
+  flex: 0 0 180px;
+  padding: 9px 11px;
+}
+
+.keyword-add-control button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}
+
+.premium-network-web {
+  min-height: 600px;
+}
+
+.premium-node {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  width: 128px;
+  min-height: 78px;
+  border: 1px solid rgba(116, 160, 255, 0.34);
+  border-radius: var(--radius);
+  background: rgba(13, 16, 23, 0.94);
+  color: var(--text);
+  padding: 10px;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: 180ms ease;
+}
+
+.premium-node:hover,
+.premium-node.active {
+  transform: translateY(-3px);
+  border-color: rgba(116, 160, 255, 0.68);
+  background: rgba(116, 160, 255, 0.15);
+}
+
+.premium-node strong {
+  font-size: 0.88rem;
+}
+
+.premium-node span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.premium-user-node {
+  z-index: 3;
+}
+
+.premium-contact-card {
+  align-self: start;
+}
+
+.premium-outreach {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.premium-outreach span {
+  color: var(--blue);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.premium-outreach p {
+  margin: 8px 0 0;
+  color: var(--soft);
+}
+
+.outreach-composer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 13, 0.68);
+  backdrop-filter: blur(10px);
+}
+
+.outreach-composer {
+  width: min(720px, 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(13, 16, 23, 0.98);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.outreach-composer header,
+.outreach-composer footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.outreach-composer header {
+  margin-bottom: 16px;
+}
+
+.outreach-composer h3 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.outreach-composer label {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.outreach-composer input,
+.outreach-composer textarea,
+.outreach-composer button {
+  font-weight: 400;
+}
+
+.outreach-composer textarea {
+  min-height: 240px;
+}
+
+.outreach-composer footer {
+  justify-content: flex-start;
+  margin-top: 14px;
+}
+
+.outreach-composer footer span {
+  color: var(--blue);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
 .network-layout {
   grid-template-columns: minmax(0, 1fr) 360px;
 }
