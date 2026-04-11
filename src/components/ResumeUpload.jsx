@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { requestApi } from '../lib/api'
 
 const RESUME_BUCKET = 'resumes'
 
@@ -121,16 +122,10 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
       const formData = new FormData()
       formData.append('file', selectedFile)
 
-      const res = await fetch('http://localhost:8000/parse-resume', {
+      const data = await requestApi('/parse-resume', {
         method: 'POST',
         body: formData,
       })
-
-      if (!res.ok) {
-        throw new Error(`Parse failed: ${res.statusText}`)
-      }
-
-      const data = await res.json()
       const resumePath = getResumePath(userId)
       const { error: storageError } = await supabase
         .storage
@@ -151,7 +146,6 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
         size: selectedFile.size,
         uploaded_at: new Date().toISOString(),
       }
-
       const { error: dbError } = await supabase
         .from('profiles')
         .upsert({
