@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InterviewSim | AI Career Prep Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="InterviewSim sections">
+        <a class="brand nav-link" href="#home" data-page="home" aria-label="InterviewSim home">
+          <span class="brand-mark">IS</span>
+          <span>
+            <strong>InterviewSim</strong>
+            <small>Hackathon MVP</small>
+          </span>
+        </a>
+
+        <nav class="nav-group">
+          <button class="nav-link active" data-page="home"><span class="nav-icon home-icon"></span> Home</button>
+          <button class="nav-link" data-page="auth"><span class="nav-icon auth-icon"></span> Onboarding</button>
+          <button class="nav-link" data-page="profile"><span class="nav-icon profile-icon"></span> Profile</button>
+          <button class="nav-link" data-page="interview"><span class="nav-icon interview-icon"></span> AI Mock Interview</button>
+          <button class="nav-link" data-page="resume"><span class="nav-icon resume-icon"></span> Resume Helper</button>
+          <button class="nav-link" data-page="networking"><span class="nav-icon network-icon"></span> Networking <em>Premium</em></button>
+          <button class="nav-link" data-page="jobs"><span class="nav-icon jobs-icon"></span> Job Finder</button>
+        </nav>
+
+        <div class="sidebar-card">
+          <p class="eyebrow">Demo Stack</p>
+          <div class="stack-row"><span>ElevenLabs</span><b>Voice</b></div>
+          <div class="stack-row"><span>Gemini</span><b>Analysis</b></div>
+          <div class="stack-row"><span>Job API</span><b>Matching</b></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="page page-landing active" id="home">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">AI career preparation platform</p>
+              <h1>Practice interviews, sharpen your resume, and find roles that fit.</h1>
+            </div>
+            <div class="top-actions">
+              <button class="ghost-btn" data-page="auth">Get Started</button>
+              <button class="primary-btn" data-page="interview">Start Mock Interview</button>
+            </div>
+          </header>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="pill-row">
+                <span>Voice AI interviews</span>
+                <span>Resume feedback</span>
+                <span>Networking</span>
+                <span>Job discovery</span>
+              </div>
+              <h2>Train for the interview you actually want.</h2>
+              <p>
+                InterviewSim turns your resume, target roles, and job descriptions into realistic
+                practice sessions with live feedback, camera-aware coaching, and personalized next steps.
+              </p>
+              <div class="cta-row">
+                <button class="primary-btn" data-page="interview">Launch Interview Room</button>
+                <button class="secondary-btn" data-page="resume">Upload Resume</button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-label="InterviewSim dashboard preview">
+              <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80" alt="People collaborating around laptops" />
+              <div class="floating-score">
+                <span>Readiness Score</span>
+                <strong><span data-count="86">0</span></strong>
+                <small>+18 after 3 sessions</small>
+              </div>
+              <div class="wave-card">
+                <i></i><i></i><i></i><i></i>
+                <span>ElevenLabs interviewer speaking</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="icon">AI</span>
+              <h3>Voice AI interviews</h3>
+              <p>Practice behavioral and technical rounds tailored to each job description.</p>
+            </article>
+            <article class="feature-card">
+              <span class="icon">CV</span>
+              <h3>Resume intelligence</h3>
+              <p>Gemini-powered advice finds stronger bullets, missing keywords, and role fit.</p>
+            </article>
+            <article class="feature-card">
+              <span class="icon">NW</span>
+              <h3>Premium network map</h3>
+              <p>Discover peers, mentors, alumni, and recruiters near your target companies.</p>
+            </article>
+            <article class="feature-card">
+              <span class="icon">JD</span>
+              <h3>Job matching</h3>
+              <p>See recommended opportunities with transparent match reasons and skill gaps.</p>
+            </article>
+          </div>
+
+          <div class="pricing-section">
+            <div>
+              <p class="eyebrow">Pricing</p>
+              <h2>Simple enough for students. Serious enough for a job search.</h2>
+            </div>
+            <div class="price-card">
+              <h3>Free</h3>
+              <strong>$0</strong>
+              <p>Resume upload, starter interview sessions, and basic job matches.</p>
+              <button class="secondary-btn" data-page="auth">Start Free</button>
+            </div>
+            <div class="price-card premium">
+              <span class="premium-badge">Best for active search</span>
+              <h3>Premium</h3>
+              <strong>$12/mo</strong>
+              <p>Unlimited practice, network graph, camera coaching, and deeper Gemini feedback.</p>
+              <button class="primary-btn" data-page="networking">Unlock Premium</button>
+            </div>
+          </div>
+
+          <footer class="footer">
+            <span>Built for a 24-hour hackathon demo</span>
+            <span>InterviewSim MVP</span>
+            <span>Voice by ElevenLabs - Feedback by Gemini</span>
+          </footer>
+        </section>
+
+        <section class="page" id="auth">
+          <div class="section-heading">
+            <p class="eyebrow">Authentication and onboarding</p>
+            <h2>Create your career-prep cockpit.</h2>
+            <p>Set up a profile, upload a resume, and tell InterviewSim which roles matter.</p>
+          </div>
+
+          <div class="auth-layout">
+            <form class="auth-card">
+              <div class="auth-tabs">
+                <button type="button" class="active">Sign up</button>
+                <button type="button">Log in</button>
+              </div>
+              <label>Full name<input value="Maya Chen" /></label>
+              <label>Email<input value="maya.chen@university.edu" /></label>
+              <label>Password<input type="password" value="interviewsim" /></label>
+              <button type="button" class="primary-btn full">Create Account</button>
+            </form>
+
+            <div class="onboarding-card">
+              <div class="progress-steps">
+                <span class="done">1</span>
+                <span class="done">2</span>
+                <span class="active">3</span>
+                <span>4</span>
+                <span>5</span>
+              </div>
+              <div class="upload-zone">
+                <strong>Resume uploaded</strong>
+                <p>Maya_Chen_Product_Resume.pdf - parsed 16 skills and 4 projects</p>
+              </div>
+              <div class="chip-panel">
+                <h3>Industries</h3>
+                <span>AI products</span><span>Fintech</span><span>EdTech</span><span>Climate tech</span>
+              </div>
+              <div class="chip-panel">
+                <h3>Target roles and companies</h3>
+                <span>Associate Product Manager</span><span>Data Analyst Intern</span><span>Stripe</span><span>OpenAI</span><span>Notion</span>
+              </div>
+              <div class="goal-box">
+                <b>Career goal</b>
+                <p>Land a summer internship where product thinking, analytics, and user research overlap.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="profile">
+          <div class="dashboard-header">
+            <div>
+              <p class="eyebrow">Profile</p>
+              <h2>Good evening, Maya. Your next best practice session is ready.</h2>
+            </div>
+            <button class="primary-btn" data-page="interview">Practice Now</button>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card"><span>Resume status</span><strong>Strong</strong><p>ATS clarity improved by 22%</p></article>
+            <article class="metric-card"><span>Interview readiness</span><strong><span data-count="86">0</span>%</strong><p>Behavioral answers need tighter endings</p></article>
+            <article class="metric-card"><span>Target industries</span><strong>4</strong><p>AI products, fintech, EdTech, climate</p></article>
+            <article class="metric-card"><span>Job matches</span><strong>18</strong><p>7 roles above 90% fit</p></article>
+          </div>
+          <div class="dashboard-grid">
+            <div class="panel wide">
+              <h3>Practice plan</h3>
+              <div class="timeline">
+                <div><b>Today</b><span>APM behavioral round - focus on leadership story</span></div>
+                <div><b>Tomorrow</b><span>Resume bullet rewrite - metrics and impact</span></div>
+                <div><b>Friday</b><span>Mock recruiter screen - compensation and availability</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>Recent feedback</h3>
+              <p class="quote">"Your example was strong, but the answer drifted before the result. End with a measurable outcome."</p>
+              <div class="mini-bars"><span style="--w: 88%">Clarity</span><span style="--w: 76%">Confidence</span><span style="--w: 64%">Conciseness</span></div>
+            </div>
+            <div class="panel">
+              <h3>Profile signal</h3>
+              <div class="tag-cloud"><span>Python</span><span>User research</span><span>SQL</span><span>Roadmaps</span><span>A/B tests</span><span>Figma</span></div>
+            </div>
+          </div>
+          <div class="section-heading profile-settings-heading">
+            <p class="eyebrow">Account settings</p>
+            <h2>Control the career signal InterviewSim uses.</h2>
+          </div>
+          <div class="settings-grid">
+            <article class="settings-card"><h3>Resume management</h3><p>Maya_Chen_Product_Resume.pdf</p><button class="secondary-btn">Replace Resume</button></article>
+            <article class="settings-card"><h3>Preferred industries</h3><div class="tag-cloud"><span>AI</span><span>Fintech</span><span>EdTech</span></div></article>
+            <article class="settings-card"><h3>Target companies</h3><div class="tag-cloud"><span>Stripe</span><span>OpenAI</span><span>Notion</span><span>Ramp</span></div></article>
+            <article class="settings-card"><h3>Subscription plan</h3><p>Free plan - Premium networking locked</p><button class="primary-btn">Upgrade</button></article>
+            <article class="settings-card"><h3>Interview history</h3><p>6 sessions - 2 technical - 4 behavioral</p></article>
+            <article class="settings-card"><h3>Privacy and permissions</h3><p>Microphone enabled - Camera coaching requires permission each session.</p></article>
+          </div>
+        </section>
+
+        <section class="page" id="interview">
+          <div class="interview-shell">
+            <div class="interview-main">
+              <div class="interview-stage">
+                <div class="avatar-panel">
+                  <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80" alt="AI interviewer avatar" />
+                  <div class="avatar-overlay">
+                    <span class="live-dot"></span>
+                    <b>AI Interviewer</b>
+                    <small>ElevenLabs voice active</small>
+                  </div>
+                  <div class="sound-ring"><i></i><i></i><i></i></div>
+                </div>
+                <div class="status-strip">
+                  <span class="active">Listening</span>
+                  <span>Thinking</span>
+                  <span>Asking follow-up</span>
+                  <span>Analyzing response</span>
+                </div>
+              </div>
+
+              <div class="job-panel">
+                <h3>Tailored question engine</h3>
+                <textarea>Paste job description: Associate Product Manager Intern, AI search team. Requires SQL, user research, experimentation, and clear communication with engineering.</textarea>
+                <div class="tailor-grid">
+                  <span>Resume parsed</span>
+                  <span>Industries selected</span>
+                  <span>Job description mapped</span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="interview-side">
+              <div class="panel">
+                <h3>Live transcript</h3>
+                <div class="chat">
+                  <p><b>AI</b> Tell me about a time you used data to influence a product decision.</p>
+                  <p><b>Maya</b> In my campus dining project, I analyzed order timing and found a checkout bottleneck...</p>
+                  <p><b>AI</b> Follow-up: what tradeoff did you make when the data conflicted with user interviews?</p>
+                </div>
+              </div>
+              <div class="panel camera">
+                <h3>Camera analysis</h3>
+                <div class="gauge score-ring" data-ring="82"><strong><span data-count="82">0</span></strong><span>Confidence</span></div>
+                <div class="signal-row"><span>Eye contact</span><b>Stable</b></div>
+                <div class="signal-row"><span>Posture</span><b>Attentive</b></div>
+                <div class="signal-row"><span>Looking away</span><b>Low</b></div>
+                <div class="signal-row"><span>Distracting behavior</span><b>None</b></div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="results-grid">
+            <article class="result-card score"><span>Overall score</span><strong><span data-count="86">0</span></strong><p>Gemini analysis detected strong structure and improving executive presence.</p></article>
+            <article class="result-card"><h3>Strengths</h3><p>Clear project ownership, quantified outcomes, thoughtful product tradeoffs.</p></article>
+            <article class="result-card"><h3>Weaknesses</h3><p>Answers run long under follow-up pressure. Add a sharper closing sentence.</p></article>
+            <article class="result-card"><h3>Suggested improvements</h3><p>Use STAR in 70 seconds, pause before tradeoffs, and name the decision owner.</p></article>
+            <article class="result-card"><h3>Communication feedback</h3><p>Great pace. Reduce filler words and hold eye contact while summarizing results.</p></article>
+            <article class="result-card"><h3>Behavioral tips</h3><p>Bring one conflict example and one failure example into the next session.</p></article>
+          </div>
+        </section>
+
+        <section class="page" id="resume">
+          <div class="split-heading">
+            <div>
+              <p class="eyebrow">Resume Helper</p>
+              <h2>Gemini-powered resume advice tuned to Maya's target roles.</h2>
+            </div>
+            <div class="resume-score score-ring" data-ring="78"><strong><span data-count="78">0</span></strong><span>Resume score</span></div>
+          </div>
+          <div class="resume-layout">
+            <div class="resume-preview">
+              <h3>Maya Chen</h3>
+              <p>Product-minded student with analytics, research, and AI project experience.</p>
+              <hr />
+              <b>Experience</b>
+              <p>Campus Dining Insights - Built dashboard tracking wait times and checkout friction.</p>
+              <p>AI Study Coach - Led user interviews and shipped prototype for personalized study plans.</p>
+              <b>Skills</b>
+              <p>SQL - Python - Figma - User research - Experiment design</p>
+            </div>
+            <div class="suggestions-pane">
+              <div class="analysis-row"><span>Keyword match</span><b><span data-count="84">0</span>%</b></div>
+              <div class="analysis-row"><span>Formatting clarity</span><b><span data-count="91">0</span>%</b></div>
+              <div class="analysis-row"><span>Company fit signal</span><b>High</b></div>
+              <article><h3>What works well</h3><p>Strong product framing and measurable student-impact projects.</p></article>
+              <article><h3>Could improve</h3><p>Lead with verbs, quantify adoption, and compress older activities.</p></article>
+              <article><h3>Missing skills or keywords</h3><p>Add stakeholder management, roadmap prioritization, and experimentation.</p></article>
+              <article><h3>Role-specific suggestion</h3><p>For APM roles, rewrite one bullet around ambiguity and cross-functional alignment.</p></article>
+            </div>
+            <div class="patterns-panel">
+              <h3>Patterns from successful resumes</h3>
+              <p>Target companies favor bullets that pair customer insight with business impact.</p>
+              <div class="pattern-item"><b>Stripe</b><span>Metrics, systems thinking, operational rigor</span></div>
+              <div class="pattern-item"><b>OpenAI</b><span>User empathy, AI fluency, fast learning loops</span></div>
+              <div class="pattern-item"><b>Notion</b><span>Craft, collaboration, product taste</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="networking">
+          <div class="premium-hero">
+            <div>
+              <p class="eyebrow">Premium Networking</p>
+              <h2>Find warm paths to mentors, recruiters, and people one step ahead.</h2>
+              <p>Premium users can explore an intelligent relationship map built from interests, industries, school background, and target companies.</p>
+            </div>
+            <button class="primary-btn">Upgrade to Premium</button>
+          </div>
+          <div class="network-layout">
+            <div class="network-graph" aria-label="Premium network graph">
+              <span class="node user">Maya</span>
+              <span class="node n1">Priya</span>
+              <span class="node n2 locked">Recruiter</span>
+              <span class="node n3">Alumni</span>
+              <span class="node n4 locked">Mentor</span>
+              <span class="node n5">Peer</span>
+              <svg viewBox="0 0 700 420" aria-hidden="true">
+                <line x1="350" y1="210" x2="165" y2="95" />
+                <line x1="350" y1="210" x2="560" y2="80" />
+                <line x1="350" y1="210" x2="145" y2="315" />
+                <line x1="350" y1="210" x2="555" y2="325" />
+                <line x1="350" y1="210" x2="365" y2="55" />
+              </svg>
+            </div>
+            <aside class="profile-card">
+              <span class="premium-badge">Premium insight</span>
+              <h3>Priya Raman</h3>
+              <p>APM - Stripe</p>
+              <div class="profile-row"><span>Shared background</span><b>University PM club</b></div>
+              <div class="profile-row"><span>Interests</span><b>Fintech, AI tooling</b></div>
+              <div class="profile-row"><span>Connect</span><b>Intro request - LinkedIn</b></div>
+              <button class="secondary-btn full">Draft outreach</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="jobs">
+          <div class="section-heading">
+            <p class="eyebrow">Job Finder</p>
+            <h2>Resume-aware recommendations from your skills, interests, and goals.</h2>
+          </div>
+          <div class="filters">
+            <span>Role: Product</span><span>Location: Remote</span><span>Salary: $70k+</span><span>Industry: AI</span><span>Internship</span><span>Hybrid OK</span>
+          </div>
+          <div class="job-grid">
+            <article class="job-card">
+              <div><h3>Associate Product Manager Intern</h3><p>Northstar AI - Remote</p></div>
+              <strong><span data-count="94">0</span>% match</strong>
+              <p><b>Why this matches you:</b> Your SQL, research, and AI prototype work map directly to their search ranking team.</p>
+              <div class="tag-cloud"><span>SQL</span><span>AI search</span><span>User research</span></div>
+            </article>
+            <article class="job-card">
+              <div><h3>Product Data Analyst Intern</h3><p>Finflow - New York</p></div>
+              <strong><span data-count="91">0</span>% match</strong>
+              <p><b>Why this matches you:</b> Strong fit with dashboard experience and experimentation keywords.</p>
+              <div class="tag-cloud"><span>Python</span><span>Dashboards</span><span>Fintech</span></div>
+            </article>
+            <article class="job-card">
+              <div><h3>Growth Product Fellow</h3><p>StudyLoop - San Francisco</p></div>
+              <strong><span data-count="88">0</span>% match</strong>
+              <p><b>Why this matches you:</b> EdTech interest and campus project experience signal fast context fit.</p>
+              <div class="tag-cloud"><span>EdTech</span><span>Growth</span><span>A/B tests</span></div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
