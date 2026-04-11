@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 export default function Auth() {
@@ -8,6 +9,7 @@ export default function Auth() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState(null)
+  const navigate = useNavigate()
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -31,60 +33,73 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-xl shadow-lg p-8">
-        <h1 className="text-2xl font-bold text-center mb-6">
-          {isLogin ? 'Sign In' : 'Create Account'}
-        </h1>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="you@example.com"
-            />
+    <div className="app" style={{ gridTemplateColumns: '1fr' }}>
+      <main className="content" style={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
+        <div style={{ width: '100%', maxWidth: '440px' }}>
+          <div className="section-heading" style={{ textAlign: 'center' }}>
+            <p className="eyebrow">Authentication</p>
+            <h2 style={{ fontSize: '2rem' }}>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="••••••••"
-            />
-          </div>
+          <form className="auth-card" onSubmit={handleSubmit}>
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={isLogin ? 'active' : ''}
+                onClick={() => { setIsLogin(true); setError(null); setMessage(null) }}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                className={!isLogin ? 'active' : ''}
+                onClick={() => { setIsLogin(false); setError(null); setMessage(null) }}
+              >
+                Sign up
+              </button>
+            </div>
 
-          {error && <p className="text-red-600 text-sm">{error}</p>}
-          {message && <p className="text-green-600 text-sm">{message}</p>}
+            <label>
+              Email
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </label>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? 'Please wait...' : isLogin ? 'Sign In' : 'Sign Up'}
-          </button>
-        </form>
+            <label>
+              Password
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                minLength={6}
+              />
+            </label>
 
-        <p className="mt-4 text-center text-sm text-gray-600">
-          {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
-          <button
-            onClick={() => { setIsLogin(!isLogin); setError(null); setMessage(null) }}
-            className="text-indigo-600 font-medium hover:underline cursor-pointer"
-          >
-            {isLogin ? 'Sign Up' : 'Sign In'}
-          </button>
-        </p>
-      </div>
+            {error && <p style={{ color: 'var(--rose)', fontSize: '0.9rem' }}>{error}</p>}
+            {message && <p style={{ color: 'var(--blue)', fontSize: '0.9rem' }}>{message}</p>}
+
+            <button type="submit" className="primary-btn full" disabled={loading}>
+              {loading ? 'Please wait...' : isLogin ? 'Log In' : 'Create Account'}
+            </button>
+          </form>
+
+          <p style={{ textAlign: 'center', marginTop: '16px', color: 'var(--muted)', fontSize: '0.9rem' }}>
+            <button
+              onClick={() => navigate('/')}
+              style={{ background: 'none', border: 'none', color: 'var(--blue)', cursor: 'pointer', font: 'inherit' }}
+            >
+              Back to home
+            </button>
+          </p>
+        </div>
+      </main>
     </div>
   )
 }

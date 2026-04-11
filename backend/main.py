@@ -16,7 +16,12 @@ app.add_middleware(
 
 EMAIL_RE = re.compile(r'[\w.+-]+@[\w-]+\.[\w.-]+')
 PHONE_RE = re.compile(r'[\(]?\d{3}[\)]?[\s\-.]?\d{3}[\s\-.]?\d{4}')
-DATE_RE = re.compile(r'((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{4}|(?:Spring|Summer|Fall|Winter)\s+\d{4}|\d{4})\s*[–\-—]\s*((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+\d{4}|(?:Spring|Summer|Fall|Winter)\s+\d{4}|\d{4}|[Pp]resent)', re.IGNORECASE)
+DATE_RE = re.compile(
+    r'((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}|\d{4})'
+    r'\s*[–\-—]\s*'
+    r'((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}|\d{4}|[Pp]resent)',
+    re.IGNORECASE
+)
 
 SECTION_HEADINGS = {
     'education': ['education'],
@@ -27,6 +32,44 @@ SECTION_HEADINGS = {
 }
 
 
+def merge_continuation_lines(lines):
+    """Merge lines that are continuations of the previous line.
+    A continuation line is one that:
+    - Doesn't start with a bullet
+    - Doesn't look like a section heading
+    - Doesn't contain a date range
+    - Doesn't contain a pipe (project title)
+    - Starts with a lowercase letter or is short
+    """
+    merged = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        is_bullet = stripped.startswith('•') or stripped.startswith('-')
+        is_heading = stripped.lower().rstrip(':') in [kw for kws in SECTION_HEADINGS.values() for kw in kws]
+        has_date = bool(DATE_RE.search(stripped))
+        has_pipe = '|' in stripped
+
+        # It's a continuation if it doesn't start any new structure
+        is_continuation = (
+            merged
+            and not is_bullet
+            and not is_heading
+            and not has_date
+            and not has_pipe
+            and stripped[0].islower()
+        )
+
+        if is_continuation:
+            merged[-1] = merged[-1] + ' ' + stripped
+        else:
+            merged.append(stripped)
+
+    return merged
+
+
 def identify_sections(lines):
     """Split lines into named sections based on headings."""
     sections = {}
@@ -34,9 +77,7 @@ def identify_sections(lines):
     current_lines = []
 
     for line in lines:
-        stripped = line.strip()
-        lower = stripped.lower().rstrip(':')
-
+        lower = line.lower().rstrip(':')
         matched_section = None
         for section, keywords in SECTION_HEADINGS.items():
             if lower in keywords:
@@ -48,7 +89,7 @@ def identify_sections(lines):
             current_section = matched_section
             current_lines = []
         else:
-            current_lines.append(stripped)
+            current_lines.append(line)
 
     sections[current_section] = current_lines
     return sections
@@ -58,7 +99,6 @@ def parse_skills(lines):
     """Parse skills, stripping category labels like 'Languages :'."""
     skills = {}
     for line in lines:
-        # Match "Category : item1, item2, item3"
         cat_match = re.match(r'^(.+?)\s*:\s*(.+)$', line)
         if cat_match:
             category = cat_match.group(1).strip()
@@ -72,76 +112,63 @@ def parse_skills(lines):
 
 
 def parse_experience(lines):
-    """Parse experience entries: company line, then title+dates line, then bullets."""
+    """Parse experience: company/location line, then role+dates line, then bullets."""
     entries = []
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        # Skip empty lines
-        if not line:
-            i += 1
+    current = None
+
+    for line in lines:
+        is_bullet = line.startswith('•') or (line.startswith('-') and not DATE_RE.search(line))
+
+        if is_bullet:
+            if current:
+                current['highlights'].append(line.lstrip('•-– '))
             continue
 
-        # Check if this line is a bullet point
-        if line.startswith('•') or line.startswith('-') or line.startswith('–'):
-            # Belongs to the current entry
-            if entries:
-                entries[-1]['highlights'].append(line.lstrip('•-– '))
-            i += 1
-            continue
-
-        # Check if next line has a date range (company + title pattern)
         date_match = DATE_RE.search(line)
         if date_match:
-            # This line has dates — it's a title/role line
+            # Role/title line with dates
             dates = date_match.group(0)
             role_text = line[:date_match.start()].strip().rstrip('—-–').strip()
-            # Split on " — " to separate title from tech stack
-            parts = re.split(r'\s*[—\-–]\s*', role_text, maxsplit=1)
-            title = parts[0].strip() if parts else role_text
-            entries.append({
-                'title': title,
-                'company': entries[-1]['company'] if entries and not entries[-1]['title'] else '',
-                'dates': dates,
-                'highlights': [],
-            })
-        else:
-            # No dates — likely a company/location line
-            # Check if it looks like "Company Name    City, ST"
-            loc_match = re.search(r'\s{2,}(.+)$', line)
-            company = line[:loc_match.start()].strip() if loc_match else line
-            location = loc_match.group(1).strip() if loc_match else ''
+            # Split "Title — Tech Stack"
+            parts = re.split(r'\s*—\s*', role_text, maxsplit=1)
+            title = parts[0].strip()
 
-            entries.append({
+            if current and not current['title']:
+                # Previous entry was a company header
+                current['title'] = title
+                current['dates'] = dates
+            else:
+                company = current['company'] if current and not current['title'] else ''
+                current = {
+                    'title': title,
+                    'company': company,
+                    'dates': dates,
+                    'highlights': [],
+                }
+                entries.append(current)
+        else:
+            # Company/location line (no dates, no bullet)
+            current = {
                 'title': '',
-                'company': company,
-                'location': location,
+                'company': line,
                 'dates': '',
                 'highlights': [],
-            })
+            }
+            entries.append(current)
 
-        i += 1
-
-    # Merge: if an entry has no title, it's a company header for the next entry
+    # Merge company headers with their role entries
     merged = []
     for entry in entries:
-        if merged and not merged[-1]['title'] and entry.get('title'):
+        if merged and not merged[-1]['title'] and entry['title']:
             entry['company'] = merged[-1]['company']
-            entry['location'] = merged[-1].get('location', '')
             merged[-1] = entry
+        elif entry['title'] or entry['highlights']:
+            merged.append(entry)
         else:
             merged.append(entry)
 
-    # Clean up: combine multi-line bullets
-    for entry in merged:
-        cleaned = []
-        for h in entry['highlights']:
-            if cleaned and not h[0].isupper() and not h.startswith('•'):
-                cleaned[-1] = cleaned[-1] + ' ' + h
-            else:
-                cleaned.append(h)
-        entry['highlights'] = cleaned
-        entry.pop('location', None)
+    # Remove entries with no title and no highlights (orphan company lines)
+    merged = [e for e in merged if e['title'] or e['highlights']]
 
     return merged
 
@@ -149,90 +176,88 @@ def parse_experience(lines):
 def parse_education(lines):
     """Parse education entries."""
     entries = []
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if not line:
-            i += 1
-            continue
+    current = None
 
-        if line.startswith('•') or line.startswith('-'):
-            if entries:
-                entries[-1].setdefault('details', []).append(line.lstrip('•-– '))
-            i += 1
+    for line in lines:
+        is_bullet = line.startswith('•') or line.startswith('-')
+
+        if is_bullet:
+            if current:
+                current.setdefault('details', []).append(line.lstrip('•-– '))
             continue
 
         date_match = DATE_RE.search(line)
         if date_match:
             dates = date_match.group(0)
             degree_text = line[:date_match.start()].strip()
-            if entries and not entries[-1].get('degree'):
-                entries[-1]['degree'] = degree_text
-                entries[-1]['dates'] = dates
+            if current and not current['degree']:
+                current['degree'] = degree_text
+                current['dates'] = dates
             else:
-                entries.append({'school': '', 'degree': degree_text, 'dates': dates, 'details': []})
+                current = {'school': '', 'degree': degree_text, 'dates': dates, 'details': []}
+                entries.append(current)
         else:
-            # School + location line
-            loc_match = re.search(r'\s{2,}(.+)$', line)
-            school = line[:loc_match.start()].strip() if loc_match else line
-            entries.append({'school': school, 'degree': '', 'dates': '', 'details': []})
+            current = {'school': line, 'degree': '', 'dates': '', 'details': []}
+            entries.append(current)
 
-        i += 1
+    # Merge school headers with degree entries
+    merged = []
+    for entry in entries:
+        if merged and not merged[-1]['degree'] and entry['degree']:
+            entry['school'] = merged[-1]['school']
+            merged[-1] = entry
+        else:
+            merged.append(entry)
 
-    return entries
+    return merged
 
 
 def parse_projects(lines):
-    """Parse project entries: title line with tech stack, then bullets."""
+    """Parse project entries: 'Name |tech1, tech2' then bullet highlights."""
     projects = []
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if not line:
-            i += 1
+    current = None
+
+    for line in lines:
+        is_bullet = line.startswith('•') or line.startswith('-')
+
+        if is_bullet:
+            if current:
+                current['highlights'].append(line.lstrip('•-– '))
             continue
 
-        if line.startswith('•') or line.startswith('-'):
-            if projects:
-                bullet = line.lstrip('•-– ')
-                projects[-1]['highlights'].append(bullet)
-            i += 1
-            continue
+        # Project title: "Name |tech, tech, tech"
+        if '|' in line:
+            parts = re.split(r'\s*\|\s*', line, maxsplit=1)
+            name = parts[0].strip()
+            tech = parts[1].strip() if len(parts) > 1 else ''
+            technologies = [t.strip() for t in tech.split(',') if t.strip()]
+            current = {'name': name, 'technologies': technologies, 'highlights': []}
+            projects.append(current)
+        else:
+            # Non-bullet, non-pipe line — treat as a new project without tech
+            current = {'name': line, 'technologies': [], 'highlights': []}
+            projects.append(current)
 
-        # Project title line: "Project Name |tech1, tech2"
-        pipe_match = re.split(r'\s*\|\s*', line, maxsplit=1)
-        name = pipe_match[0].strip()
-        tech = pipe_match[1].strip() if len(pipe_match) > 1 else ''
-        technologies = [t.strip() for t in re.split(r'[,]', tech) if t.strip()] if tech else []
-        projects.append({'name': name, 'technologies': technologies, 'highlights': []})
-
-        i += 1
-
-    # Combine multi-line bullets
-    for proj in projects:
-        cleaned = []
-        for h in proj['highlights']:
-            if cleaned and not h[0].isupper():
-                cleaned[-1] = cleaned[-1] + ' ' + h
-            else:
-                cleaned.append(h)
-        proj['highlights'] = cleaned
+    # Remove projects with no highlights and no tech (likely orphan lines)
+    projects = [p for p in projects if p['highlights'] or p['technologies']]
 
     return projects
 
 
 def parse_resume_text(text: str) -> dict:
-    lines = [l for l in text.split('\n')]
-    all_lines = [l.strip() for l in lines if l.strip()]
+    raw_lines = [l.strip() for l in text.split('\n') if l.strip()]
 
     # Name is the first line
-    name = all_lines[0] if all_lines else ""
+    name = raw_lines[0] if raw_lines else ""
 
-    # Extract email and phone from full text
+    # Merge continuation lines before parsing
+    lines = merge_continuation_lines(raw_lines[1:])
+
+    # Extract contact info from full text
     email_match = EMAIL_RE.search(text)
     phone_match = PHONE_RE.search(text)
 
-    sections = identify_sections(all_lines[1:])  # skip name
+    sections = identify_sections(lines)
 
     return {
         'name': name,
@@ -243,7 +268,6 @@ def parse_resume_text(text: str) -> dict:
         'experience': parse_experience(sections.get('experience', [])),
         'education': parse_education(sections.get('education', [])),
         'projects': parse_projects(sections.get('projects', [])),
-        'raw_text': text,
     }
 
 
