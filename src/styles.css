@@ -2325,6 +2325,37 @@ select:focus {
   color: var(--blue);
 }
 
+.networking-locked-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.networking-locked-preview .network-layout {
+  filter: blur(8px);
+  opacity: 0.54;
+  pointer-events: none;
+  user-select: none;
+}
+
+.networking-locked-preview::after {
+  content: "Upgrade to Premium to unlock the networking map";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: min(360px, calc(100% - 32px));
+  border: 1px solid rgba(116, 160, 255, 0.34);
+  border-radius: var(--radius);
+  background: rgba(9, 11, 16, 0.84);
+  color: var(--soft);
+  padding: 18px 20px;
+  text-align: center;
+  font-weight: 800;
+  backdrop-filter: blur(14px);
+}
+
 .premium-linkedin-profile {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -2367,6 +2398,18 @@ select:focus {
   color: #06111f;
   font-size: 3rem;
   font-weight: 900;
+  overflow: hidden;
+}
+
+.profile-avatar.has-image {
+  background: var(--panel-strong);
+}
+
+.profile-avatar img,
+.premium-user-node img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-info-block {
@@ -2550,6 +2593,12 @@ select:focus {
 
 .premium-user-node {
   z-index: 3;
+}
+
+.premium-user-node.has-image {
+  overflow: hidden;
+  padding: 0;
+  background: var(--panel-strong);
 }
 
 .premium-contact-card {
@@ -2752,6 +2801,143 @@ select:focus {
   min-height: 180px;
 }
 
+.profile-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.7fr) minmax(320px, 1.3fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.profile-photo-card,
+.profile-resume-card {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.profile-resume-current {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.profile-photo-card {
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+}
+
+.profile-photo-preview {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid rgba(116, 160, 255, 0.34);
+  border-radius: 50%;
+  background: var(--blue);
+  color: #06111f;
+  font-size: 2.4rem;
+  font-weight: 900;
+}
+
+.profile-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.profile-card-heading h3 {
+  margin: 0;
+}
+
+.profile-card-heading .secondary-btn {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.profile-selected-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-selected-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(116, 160, 255, 0.28);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  background: rgba(116, 160, 255, 0.1);
+  color: var(--blue);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.profile-selected-bubble span {
+  color: var(--soft);
+}
+
+.profile-empty-bubbles {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.profile-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(9, 11, 16, 0.7);
+  backdrop-filter: blur(14px);
+}
+
+.profile-picker-modal {
+  width: min(760px, 100%);
+  max-height: min(720px, calc(100vh - 48px));
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(23, 27, 34, 0.96);
+  padding: 24px;
+}
+
+.profile-picker-modal header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.profile-picker-modal h3,
+.profile-picker-modal p {
+  margin: 0;
+}
+
+.profile-picker-modal header p:not(.eyebrow) {
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 8px;
+}
+
+.profile-picker-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @keyframes liftIn {
   from {
     opacity: 0;
@@ -2943,6 +3129,21 @@ select:focus {
 
   .pricing-menu-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-overview-grid,
+  .profile-photo-card {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-photo-card {
+    justify-items: start;
+  }
+
+  .profile-card-heading,
+  .profile-picker-modal header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .service-arrow {

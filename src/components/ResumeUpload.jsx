@@ -8,7 +8,7 @@ function getResumePath(userId) {
   return `${userId}/resume.pdf`
 }
 
-export default function ResumeUpload({ userId, onSaved, resumeFile }) {
+export default function ResumeUpload({ userId, onSaved, resumeFile, showPreview = true }) {
   const [file, setFile] = useState(null)
   const [localFileUrl, setLocalFileUrl] = useState('')
   const [storedFileUrl, setStoredFileUrl] = useState('')
@@ -222,7 +222,7 @@ export default function ResumeUpload({ userId, onSaved, resumeFile }) {
         <p style={{ color: 'var(--blue)', marginTop: '12px', fontSize: '0.9rem' }}>Resume parsed and saved!</p>
       )}
 
-      {previewUrl && (
+      {showPreview && previewUrl && (
         <div className="uploaded-resume-file">
           {previewError && <p className="status-message error">{previewError}</p>}
           <canvas ref={canvasRef} aria-label="Uploaded resume preview" />
